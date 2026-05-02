@@ -1,725 +1,584 @@
-import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import { SectionLink } from "@/components/ui/section-link";
 
 const navLinks = [
-  { href: "#product", label: "Product" },
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#use-cases", label: "Use cases" },
-  { href: "#trust", label: "Trust" },
-  { href: "#contact", label: "Contact" },
+  { targetId: "product", label: "Product" },
+  { targetId: "how", label: "How it works" },
+  { targetId: "use-cases", label: "Use cases" },
+  { targetId: "trust", label: "Trust" },
+  { targetId: "contact", label: "Contact" },
 ];
 
-const painPoints = [
+const gapPoints = [
   {
     title: "People leave with questions",
-    copy:
-      "After a visit or service call, small worries often show up later, when no one is checking in.",
+    copy: "Instructions make sense in the room. Later, small doubts can feel bigger.",
   },
   {
-    title: "Feedback appears too late",
-    copy:
-      "Teams usually hear the truth only when a review is posted or a complaint has already grown.",
+    title: "Feedback comes after damage",
+    copy: "Teams often hear the truth only after a complaint, a bad review, or a lost customer.",
   },
   {
-    title: "Trust drops quietly",
-    copy:
-      "Even good service can feel unfinished when the relationship stops the moment someone walks out.",
+    title: "Trust fades in silence",
+    copy: "When no one checks in, even a good visit can feel unfinished.",
   },
 ];
 
-const steps = [
+const workflow = [
   {
     step: "01",
     title: "Visit ends",
-    copy:
-      "A person finishes an appointment, treatment, or service visit and goes back to their day.",
+    copy: "A patient, guest, or customer finishes their appointment or service.",
   },
   {
     step: "02",
-    title: "Team adds a short summary",
-    copy:
-      "Your staff leaves a simple note so the check-in stays relevant, gentle, and easy to trust.",
+    title: "Team adds context",
+    copy: "Staff leave a short note so the follow-up feels relevant and personal.",
   },
   {
     step: "03",
-    title: "AI follows up in their language",
-    copy:
-      "The assistant calls with a calm script, asks a few short questions, and listens for concerns.",
+    title: "FollowLoop calls",
+    copy: "The assistant checks in using the person's preferred language.",
   },
   {
     step: "04",
-    title: "Humans step in when needed",
-    copy:
-      "Important issues are flagged, logged, and routed back to your team before they turn into bigger problems.",
+    title: "Humans get the right cases",
+    copy: "Important concerns are logged and sent back to your team.",
+  },
+];
+
+const actions = [
+  "Checks how they are doing",
+  "Listens for concern or confusion",
+  "Captures honest feedback",
+  "Routes important cases",
+];
+
+const comparison = [
+  {
+    without: "People wonder who to call if something feels wrong.",
+    with: "People receive a simple check-in and know someone is paying attention.",
+  },
+  {
+    without: "Small problems become public complaints.",
+    with: "Concerns are found early, while they are still easier to handle.",
+  },
+  {
+    without: "Staff spend time chasing unclear updates.",
+    with: "Teams see clean notes and step in only when it matters.",
   },
 ];
 
 const useCases = [
   {
+    label: "Care",
     title: "Hospitals and clinics",
-    copy:
-      "Check on recovery, catch discomfort early, and help people feel cared for after they leave.",
+    copy: "Check on recovery, spot confusion early, and help people feel remembered after they leave.",
   },
   {
+    label: "Dental",
     title: "Dental practices",
-    copy:
-      "Make sure instructions are clear, pain is manageable, and anxious patients feel supported.",
+    copy: "Follow up after treatment so pain, instructions, and anxiety do not sit unanswered.",
   },
   {
+    label: "Aesthetic",
     title: "Med spas",
-    copy:
-      "Create a more personal aftercare experience and invite honest feedback while it still helps.",
+    copy: "Make aftercare feel personal and invite honest feedback while the experience is fresh.",
   },
   {
+    label: "Service",
     title: "Home and service businesses",
-    copy:
-      "Follow up after installs, repairs, or visits so customers know the job still matters to you.",
+    copy: "Check in after repairs, installs, or visits so customers know the job still matters.",
   },
 ];
 
-const comparison = [
-  {
-    left: "People wonder who to call when something feels off.",
-    right: "People get a clear check-in and know someone is still paying attention.",
-  },
-  {
-    left: "Feedback shows up only in missed renewals, bad reviews, or angry calls.",
-    right: "Concerns surface earlier, while your team still has time to respond well.",
-  },
-  {
-    left: "Staff spend time chasing updates without context.",
-    right: "Teams only step in when there is a real need, with notes already prepared.",
-  },
+const scriptQuestions = [
+  "Are you feeling better, the same, or worse?",
+  
+  "Is there anything you want our team to know?",
 ];
+
+function cn(...classes: Array<string | false | undefined>) {
+  return classes.filter(Boolean).join(" ");
+}
 
 function ButtonLink({
   href,
+  targetId,
   children,
   variant = "primary",
-  className = "",
+  className,
 }: {
-  href: string;
+  href?: string;
+  targetId?: string;
   children: React.ReactNode;
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "ghost";
   className?: string;
 }) {
-  const base =
-    "inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-medium transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CF4500]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F0EE]";
-  const styles =
-    variant === "primary"
-      ? "bg-[#141413] text-[#F3F0EE] shadow-[0_14px_30px_rgba(20,20,19,0.14)] hover:-translate-y-0.5 hover:bg-black"
-      : "border border-black/10 bg-[#FCFBFA] text-[#141413] hover:-translate-y-0.5 hover:border-black/20 hover:bg-white";
+  if (targetId) {
+    return (
+      <SectionLink
+        targetId={targetId}
+        className={buttonVariants({ variant, className })}
+      >
+        {children}
+      </SectionLink>
+    );
+  }
 
   return (
-    <Link href={href} className={`${base} ${styles} ${className}`.trim()}>
+    <a href={href ?? "/"} className={buttonVariants({ variant, className })}>
       {children}
-    </Link>
+    </a>
   );
 }
 
-function SectionLabel({ children }: { children: React.ReactNode }) {
+function Eyebrow({
+  children,
+  tone = "light",
+}: {
+  children: React.ReactNode;
+  tone?: "light" | "dark";
+}) {
   return (
-    <div className="inline-flex items-center gap-2 rounded-full border border-black/8 bg-[#FCFBFA] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#CF4500] shadow-[0_8px_20px_rgba(20,20,19,0.05)]">
+    <p
+      className={cn(
+        "text-xs font-semibold uppercase",
+        tone === "dark" ? "text-[#E6D8C6]/70" : "text-[#8F513D]"
+      )}
+    >
       {children}
+    </p>
+  );
+}
+
+function SectionIntro({
+  eyebrow,
+  title,
+  copy,
+  center = false,
+  dark = false,
+}: {
+  eyebrow: string;
+  title: string;
+  copy?: string;
+  center?: boolean;
+  dark?: boolean;
+}) {
+  return (
+    <div className={cn("max-w-3xl", center && "mx-auto text-center")}>
+      <Eyebrow tone={dark ? "dark" : "light"}>{eyebrow}</Eyebrow>
+      <h2
+        className={cn(
+          "mt-4 text-4xl font-semibold leading-tight sm:text-5xl",
+          dark ? "text-[#FBF7EF]" : "text-[#171411]"
+        )}
+      >
+        {title}
+      </h2>
+      {copy ? (
+        <p
+          className={cn(
+            "mt-5 text-lg leading-8",
+            dark ? "text-[#E6D8C6]/76" : "text-[#514840]/78"
+          )}
+        >
+          {copy}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function ProductConsole() {
+  return (
+    <div className="mx-auto mt-14 max-w-6xl rounded-[36px] border border-[#171411]/10 bg-[#FBF7EF] shadow-[0_32px_90px_rgba(28,23,19,0.16)]">
+      <div className="grid gap-0 lg:grid-cols-[0.95fr_1.2fr_0.85fr]">
+        <div className="border-b border-[#171411]/10 p-6 lg:border-b-0 lg:border-r">
+          <p className="text-xs font-semibold uppercase text-[#8F513D]">
+            Call opening
+          </p>
+          <p className="mt-5 text-2xl font-semibold leading-snug text-[#171411]">
+            &quot;Hi, I&apos;m calling from City Care to check how you&apos;re doing
+            after your visit.&quot;
+          </p>
+          <div className="mt-8 h-px bg-[#171411]/10" />
+          <p className="mt-5 text-sm leading-6 text-[#514840]/72">
+            Preferred language: Arabic. Tone: short, calm, helpful.
+          </p>
+        </div>
+
+        <div className="border-b border-[#171411]/10 p-6 lg:border-b-0 lg:border-r">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase text-[#6C7565]">
+                Follow-up summary
+              </p>
+              <p className="mt-2 text-2xl font-semibold text-[#171411]">
+                Feeling better, one concern
+              </p>
+            </div>
+            <span className="rounded-full bg-[#E1E8D9] px-4 py-2 text-xs font-semibold text-[#56634E]">
+              Review
+            </span>
+          </div>
+
+          <div className="mt-8 space-y-5">
+            {[
+              ["Feeling", "Better than yesterday"],
+              ["Question", "Unsure about evening medication"],
+              ["Request", "Would like a quick call back"],
+            ].map(([label, value]) => (
+              <div key={label} className="grid grid-cols-[110px_1fr] gap-4 border-t border-[#171411]/10 pt-5">
+                <span className="text-sm text-[#514840]/62">{label}</span>
+                <span className="text-sm font-semibold text-[#171411]">{value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-[#211D19] p-6 text-[#FBF7EF] lg:rounded-r-[36px]">
+          <p className="text-xs font-semibold uppercase text-[#E6D8C6]/60">
+            Routed to human
+          </p>
+          <p className="mt-5 text-3xl font-semibold leading-tight">Care team</p>
+          <p className="mt-4 text-sm leading-6 text-[#E6D8C6]/72">
+            A human gets the concern, the summary, and the suggested next step.
+          </p>
+          <div className="mt-8 rounded-[24px] border border-[#FBF7EF]/12 p-4">
+            <p className="text-sm font-semibold">Next step</p>
+            <p className="mt-2 text-sm leading-6 text-[#E6D8C6]/72">
+              Call back within one business day.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PersonShape({ label, index }: { label: string; index: number }) {
+  const colors = [
+    "bg-[#A8735E]",
+    "bg-[#707966]",
+    "bg-[#93624E]",
+    "bg-[#667984]",
+  ];
+
+  return (
+    <div className="relative h-36 w-36 shrink-0">
+      <div className="absolute inset-0 rounded-full border border-[#9C614A]/20" />
+      <div
+        className={cn(
+          "absolute inset-3 overflow-hidden rounded-full shadow-[0_22px_50px_rgba(28,23,19,0.16)]",
+          colors[index]
+        )}
+      >
+        <div className="absolute left-1/2 top-7 h-16 w-16 -translate-x-1/2 rounded-full bg-[#F1D2BD]/85" />
+        <div className="absolute bottom-0 left-1/2 h-20 w-24 -translate-x-1/2 rounded-t-full bg-[#E5BFA8]/85" />
+      </div>
+      <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-[#171411] px-4 py-2 text-xs font-semibold text-[#FBF7EF]">
+        {label}
+      </span>
     </div>
   );
 }
 
 export default function Home() {
   return (
-    <main className="overflow-x-hidden bg-[#F3F0EE] text-[#141413]">
-      <div className="relative isolate">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[620px] bg-[radial-gradient(circle_at_top_right,rgba(243,115,56,0.16),transparent_32%),radial-gradient(circle_at_top_left,rgba(207,69,0,0.08),transparent_22%)]" />
+    <main className="min-h-screen overflow-x-hidden bg-[#F2ECE3] text-[#171411]">
+      <header className="fixed inset-x-0 top-4 z-50 px-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-[#171411]/10 bg-[#FBF7EF]/90 px-3 py-3 shadow-[0_18px_50px_rgba(28,23,19,0.12)] backdrop-blur-xl">
+          <SectionLink
+            targetId="top"
+            className="flex items-center gap-3 rounded-full px-2"
+          >
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-[#171411] text-sm font-semibold text-[#FBF7EF]">
+              FL
+            </span>
+            <span className="font-semibold">FollowLoop</span>
+          </SectionLink>
 
-        <header className="relative z-20 mx-auto w-full max-w-[1280px] px-4 pt-5 sm:px-6 lg:px-8">
-          <div className="lifted-shadow rounded-[999px] border border-black/8 bg-[#FCFBFA]/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-[#FCFBFA]/80">
-            <div className="flex items-center justify-between gap-3">
-              <Link
-                href="#top"
-                className="inline-flex items-center gap-3 rounded-full px-2 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CF4500]/40"
+          <nav aria-label="Primary navigation" className="hidden items-center gap-7 text-sm text-[#514840]/78 lg:flex">
+            {navLinks.map((link) => (
+              <SectionLink
+                key={link.targetId}
+                targetId={link.targetId}
+                className="transition hover:text-[#171411]"
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#141413] text-sm font-semibold text-[#F3F0EE]">
-                  CL
-                </span>
-                <span className="text-base font-semibold tracking-[-0.03em]">
-                  CareLoop
-                </span>
-              </Link>
+                {link.label}
+              </SectionLink>
+            ))}
+          </nav>
 
-              <nav
-                aria-label="Primary"
-                className="hidden items-center gap-7 text-sm text-black/70 lg:flex"
-              >
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="transition-colors hover:text-[#141413]"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </nav>
-
-              <div className="hidden lg:block">
-                <ButtonLink href="#contact">Book a demo</ButtonLink>
-              </div>
-
-              <details className="group relative lg:hidden">
-                <summary className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full border border-black/8 bg-[#F3F0EE] text-[#141413] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CF4500]/40">
-                  <span className="sr-only">Open menu</span>
-                  <div className="flex flex-col gap-1.5">
-                    <span className="block h-0.5 w-4 rounded-full bg-current" />
-                    <span className="block h-0.5 w-4 rounded-full bg-current" />
-                  </div>
-                </summary>
-                <div className="lifted-shadow absolute right-0 top-14 w-[220px] rounded-[28px] border border-black/8 bg-[#FCFBFA] p-3">
-                  <div className="flex flex-col gap-1">
-                    {navLinks.map((link) => (
-                      <Link
-                        key={link.href}
-                        href={link.href}
-                        className="rounded-[18px] px-3 py-2 text-sm text-black/75 transition hover:bg-[#F3F0EE] hover:text-[#141413]"
-                      >
-                        {link.label}
-                      </Link>
-                    ))}
-                  </div>
-                  <ButtonLink href="#contact" className="mt-3 w-full">
-                    Book a demo
-                  </ButtonLink>
-                </div>
-              </details>
-            </div>
+          <div className="hidden lg:block">
+            <ButtonLink targetId="contact">Book a demo</ButtonLink>
           </div>
-        </header>
 
-        <section
-          id="top"
-          className="relative mx-auto grid w-full max-w-[1280px] gap-14 px-4 pb-16 pt-10 sm:px-6 md:pb-24 md:pt-14 lg:grid-cols-[1.04fr_0.96fr] lg:items-center lg:px-8 lg:pt-20"
-        >
-          <div className="animate-rise-in relative z-10">
-            <SectionLabel>• POST-VISIT TRUST</SectionLabel>
-            <h1 className="mt-7 max-w-[11ch] text-balance text-[3rem] font-semibold leading-[0.92] tracking-[-0.055em] sm:text-[4.5rem] lg:text-[5.4rem]">
-              The service shouldn&apos;t end when the visit does.
-            </h1>
-            <p className="mt-6 max-w-[34rem] text-pretty text-lg leading-8 text-black/72 sm:text-xl">
-              AI follow-up calls in a person&apos;s preferred language check how
-              they are doing, capture honest feedback, and alert the team when
-              help is needed.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <ButtonLink href="#how-it-works">See the flow</ButtonLink>
-              <ButtonLink href="#use-cases" variant="secondary">
-                Explore use cases
+          <details className="relative lg:hidden">
+            <summary className="grid h-11 w-11 cursor-pointer list-none place-items-center rounded-full border border-[#171411]/10 bg-[#F2ECE3]">
+              <span className="sr-only">Open menu</span>
+              <span className="h-0.5 w-4 rounded-full bg-[#171411] shadow-[0_6px_0_#171411]" />
+            </summary>
+            <div className="absolute right-0 top-14 w-56 rounded-[26px] border border-[#171411]/10 bg-[#FBF7EF] p-3 shadow-[0_22px_60px_rgba(28,23,19,0.16)]">
+              {navLinks.map((link) => (
+                <SectionLink
+                  key={link.targetId}
+                  targetId={link.targetId}
+                  className="block w-full rounded-full px-4 py-3 text-left text-sm text-[#514840] hover:bg-[#F2ECE3]"
+                >
+                  {link.label}
+                </SectionLink>
+              ))}
+              <ButtonLink targetId="contact" className="mt-2 w-full">
+                Book a demo
               </ButtonLink>
             </div>
-            <p className="mt-5 max-w-[38rem] text-sm leading-6 text-black/62">
-              Built for hospitals, clinics, and service teams that want to stay
-              present after the visit.
-            </p>
+          </details>
+        </div>
+      </header>
+
+      <section id="top" className="relative isolate overflow-hidden px-4 pb-20 pt-32">
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#F2ECE3_0%,#E8DED3_100%)]" />
+        <div className="absolute inset-x-0 top-0 -z-10 h-[420px] bg-[linear-gradient(90deg,rgba(154,92,67,0.10),rgba(112,121,102,0.08),rgba(102,121,132,0.08))]" />
+        <div className="absolute left-1/2 top-24 -z-10 h-[580px] w-[580px] -translate-x-1/2 rounded-full border border-[#9C614A]/14" />
+        <div className="absolute left-1/2 top-40 -z-10 h-[420px] w-[420px] -translate-x-1/2 rounded-full border border-[#9C614A]/16" />
+
+        <div className="mx-auto max-w-6xl text-center">
+          <Eyebrow>Post-visit trust for care and service teams</Eyebrow>
+          <h1 className="mx-auto mt-6 max-w-5xl text-5xl font-semibold leading-none sm:text-7xl lg:text-8xl">
+            The Follow-Up Gap
+          </h1>
+          <p className="mx-auto mt-6 max-w-3xl text-xl leading-8 text-[#514840]/82">
+            FollowLoop helps hospitals, clinics, and service businesses check in after a visit, hear honest feedback, spot concerns early, and send the right cases back to a human team.
+          </p>
+          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <ButtonLink targetId="how" className="w-full max-w-xs sm:w-auto">
+              See how it works
+            </ButtonLink>
+            <ButtonLink targetId="use-cases" variant="secondary" className="w-full max-w-xs sm:w-auto">
+              Explore use cases
+            </ButtonLink>
           </div>
+          <p className="mx-auto mt-6 max-w-2xl text-sm leading-6 text-[#514840]/66">
+            Built for teams that want people to feel cared for after they walk out, hang up, or close the door.
+          </p>
+        </div>
 
-          <div className="relative min-h-[540px] lg:min-h-[660px]">
-            <div className="animate-drift absolute right-[6%] top-3 h-[420px] w-[420px] rounded-full border orbital-stroke" />
-            <div className="animate-float-soft absolute left-[6%] top-28 h-[250px] w-[250px] rounded-full border orbital-stroke" />
-            <div className="absolute left-[8%] top-[12%] h-4 w-4 rounded-full bg-[#CF4500]" />
-            <div className="absolute right-[16%] top-[58%] h-3 w-3 rounded-full bg-[#F37338]" />
+        <ProductConsole />
+      </section>
 
-            <div className="lifted-shadow animate-rise-in absolute left-0 top-16 flex h-[138px] w-[138px] flex-col justify-between rounded-full border border-black/8 bg-[#FCFBFA] p-5">
-              <span className="text-xs uppercase tracking-[0.16em] text-black/45">
-                Response
-              </span>
-              <span className="text-3xl font-semibold tracking-[-0.05em]">
-                92%
-              </span>
-              <span className="text-sm text-black/62">Reached within 24h</span>
-            </div>
+      <section id="product" className="border-y border-[#171411]/10 bg-[#FBF7EF] px-4 py-24">
+        <div className="mx-auto grid max-w-6xl gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+          <SectionIntro
+            eyebrow="The problem"
+            title="Good service often goes quiet too soon."
+            copy="The visit ends, but questions and feelings keep moving. The Follow-Up Gap is the quiet space where small concerns become bigger problems."
+          />
 
-            <div className="lifted-shadow absolute bottom-10 left-[4%] flex w-[180px] items-center gap-3 rounded-full border border-black/8 bg-[#FCFBFA] px-4 py-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#141413] text-xs font-semibold text-[#F3F0EE]">
-                HUMAN
-              </span>
-              <div>
-                <p className="text-sm font-medium">Escalation ready</p>
-                <p className="text-xs text-black/58">A person steps in fast</p>
-              </div>
-            </div>
-
-            <div className="absolute right-0 top-0 h-[180px] w-[180px] rounded-full bg-[radial-gradient(circle_at_30%_30%,rgba(243,115,56,0.28),rgba(243,115,56,0.1),transparent_72%)]" />
-
-            <div className="lifted-shadow grain-overlay absolute bottom-8 right-[10%] w-full max-w-[520px] overflow-hidden rounded-[40px] border border-black/8 bg-[#FCFBFA] p-5 sm:p-6">
-              <div className="relative z-10 flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-sm font-medium text-black/52">
-                    Today&apos;s follow-up
-                  </p>
-                  <h2 className="mt-1 text-[1.8rem] font-semibold tracking-[-0.05em]">
-                    Care that keeps going
-                  </h2>
-                </div>
-                <span className="rounded-full border border-[#F37338]/30 bg-[#F37338]/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#CF4500]">
-                  Live flow
-                </span>
-              </div>
-
-              <div className="relative z-10 mt-6 grid gap-4 md:grid-cols-[0.82fr_1.18fr]">
-                <div className="rounded-[32px] bg-[linear-gradient(180deg,#E2C1AF_0%,#B07A63_100%)] p-3">
-                  <div className="relative flex aspect-[0.88] items-end overflow-hidden rounded-[28px] bg-[radial-gradient(circle_at_50%_18%,rgba(255,255,255,0.55),transparent_30%),linear-gradient(180deg,#C99279_0%,#8A5845_100%)]">
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_10%,rgba(255,255,255,0.2),transparent_30%)]" />
-                    <div className="mx-auto mb-0 h-[78%] w-[78%] rounded-t-full bg-[linear-gradient(180deg,#F6D7C7_0%,#E4B89F_100%)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22)]" />
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <div className="rounded-[28px] border border-black/8 bg-[#F3F0EE] p-4">
-                    <div className="flex items-center justify-between gap-4">
-                      <div>
-                        <p className="text-sm font-medium">Call summary</p>
-                        <p className="text-sm text-black/58">
-                          Preferred language: Arabic
-                        </p>
-                      </div>
-                      <span className="rounded-full bg-[#141413] px-3 py-1 text-xs font-medium text-[#F3F0EE]">
-                        Calm tone
-                      </span>
-                    </div>
-                    <div className="mt-4 space-y-2 text-sm text-black/72">
-                      <p className="rounded-[20px] bg-[#FCFBFA] px-3 py-2">
-                        Feeling better. Still has a question about medication.
-                      </p>
-                      <p className="rounded-[20px] bg-[#FCFBFA] px-3 py-2">
-                        Asked for a call back from the care team tomorrow.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-[26px] border border-black/8 bg-white/60 p-4">
-                      <p className="text-xs uppercase tracking-[0.16em] text-black/45">
-                        Feedback captured
-                      </p>
-                      <p className="mt-2 text-lg font-semibold tracking-[-0.04em]">
-                        Honest and early
-                      </p>
-                    </div>
-                    <div className="rounded-[26px] border border-[#F37338]/25 bg-[#FFF0E8] p-4">
-                      <p className="text-xs uppercase tracking-[0.16em] text-[#CF4500]">
-                        Hand-off
-                      </p>
-                      <p className="mt-2 text-lg font-semibold tracking-[-0.04em]">
-                        Routed to a human
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section
-          id="product"
-          className="relative mx-auto w-full max-w-[1280px] px-4 py-20 sm:px-6 lg:px-8 lg:py-28"
-        >
-          <div className="pointer-events-none absolute left-4 top-6 text-[4.5rem] font-semibold tracking-[-0.09em] text-black/[0.035] sm:text-[7rem]">
-            GAP
-          </div>
-          <div className="grid gap-12 lg:grid-cols-[0.92fr_1.08fr] lg:items-start">
-            <div className="relative">
-              <SectionLabel>Why it matters</SectionLabel>
-              <h2 className="mt-6 max-w-[12ch] text-balance text-4xl font-semibold leading-[0.98] tracking-[-0.05em] sm:text-5xl">
-                The gap is not the visit. It is the silence after it.
-              </h2>
-              <p className="mt-5 max-w-[32rem] text-lg leading-8 text-black/68">
-                Many businesses deliver good care or good service, then go quiet
-                too soon. That quiet space is where confusion, frustration, and
-                missed trust can grow.
-              </p>
-            </div>
-
-            <div className="grid gap-5">
-              {painPoints.map((item, index) => (
-                <article
-                  key={item.title}
-                  className={`lifted-shadow relative overflow-hidden rounded-[40px] border border-black/8 p-7 sm:p-8 ${
-                    index === 1
-                      ? "bg-[#141413] text-[#F3F0EE]"
-                      : "bg-[#FCFBFA]"
-                  }`}
-                >
-                  <div className="absolute right-6 top-6 h-16 w-16 rounded-full border border-[#F37338]/25" />
-                  <div className="flex items-start gap-4">
-                    <div
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-                        index === 1
-                          ? "bg-[#F37338] text-[#141413]"
-                          : "bg-[#141413] text-[#F3F0EE]"
-                      }`}
-                    >
-                      0{index + 1}
-                    </div>
-                    <div>
-                      <h3 className="text-2xl font-semibold tracking-[-0.04em]">
-                        {item.title}
-                      </h3>
-                      <p
-                        className={`mt-3 max-w-[30rem] text-base leading-7 ${
-                          index === 1 ? "text-[#F3F0EE]/72" : "text-black/68"
-                        }`}
-                      >
-                        {item.copy}
-                      </p>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section
-          id="how-it-works"
-          className="mx-auto w-full max-w-[1280px] px-4 py-20 sm:px-6 lg:px-8 lg:py-28"
-        >
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <SectionLabel>How it works</SectionLabel>
-              <h2 className="mt-6 max-w-[11ch] text-balance text-4xl font-semibold leading-[0.98] tracking-[-0.05em] sm:text-5xl">
-                A soft hand-off from visit to follow-up.
-              </h2>
-            </div>
-            <p className="max-w-[32rem] text-lg leading-8 text-black/66">
-              The flow is simple on purpose. Teams should not need more work to
-              create a better aftercare experience.
-            </p>
-          </div>
-
-          <div className="relative mt-14">
-            <div className="absolute left-6 right-6 top-9 hidden h-px bg-[linear-gradient(90deg,rgba(243,115,56,0.12),rgba(243,115,56,0.55),rgba(243,115,56,0.12))] lg:block" />
-            <div className="grid gap-5 lg:grid-cols-4">
-              {steps.map((item, index) => (
-                <article
-                  key={item.step}
-                  className={`lifted-shadow relative overflow-hidden rounded-[36px] border border-black/8 p-6 sm:p-7 ${
-                    index % 2 === 0 ? "bg-[#FCFBFA]" : "bg-[#F8F2EE]"
-                  }`}
-                >
-                  <div className="absolute right-5 top-5 h-10 w-10 rounded-full border orbital-stroke" />
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#141413] text-sm font-semibold text-[#F3F0EE]">
-                      {item.step}
-                    </span>
-                    <div className="hidden h-px flex-1 bg-[linear-gradient(90deg,rgba(243,115,56,0.4),transparent)] lg:block" />
-                  </div>
-                  <h3 className="mt-6 text-2xl font-semibold tracking-[-0.04em]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-3 text-base leading-7 text-black/68">
-                    {item.copy}
-                  </p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="mx-auto w-full max-w-[1280px] px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-          <div className="grid gap-10 lg:grid-cols-[0.88fr_1.12fr] lg:items-start">
-            <div>
-              <SectionLabel>What it does</SectionLabel>
-              <h2 className="mt-6 max-w-[11ch] text-balance text-4xl font-semibold leading-[0.98] tracking-[-0.05em] sm:text-5xl">
-                It checks in, listens, records, and routes.
-              </h2>
-              <p className="mt-5 max-w-[32rem] text-lg leading-8 text-black/66">
-                FollowLoop keeps the conversation short and useful. It does not
-                try to replace your team. It helps your team know when to step
-                in.
-              </p>
-
-              <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                {["Checks in", "Listens", "Captures feedback", "Routes issues"].map(
-                  (item) => (
-                    <div
-                      key={item}
-                      className="rounded-[26px] border border-black/8 bg-[#FCFBFA] px-4 py-4 text-base font-medium"
-                    >
-                      {item}
-                    </div>
-                  )
+          <div className="space-y-5">
+            {gapPoints.map((item, index) => (
+              <article
+                key={item.title}
+                className={cn(
+                  "rounded-[32px] border p-7 shadow-[0_18px_42px_rgba(28,23,19,0.07)]",
+                  index === 1
+                    ? "border-[#171411]/10 bg-[#211D19] text-[#FBF7EF]"
+                    : "border-[#171411]/10 bg-[#F2ECE3]"
                 )}
-              </div>
-            </div>
+              >
+                <p className={cn("text-sm font-semibold", index === 1 ? "text-[#D8B69F]" : "text-[#8F513D]")}>
+                  0{index + 1}
+                </p>
+                <h3 className="mt-4 text-2xl font-semibold">{item.title}</h3>
+                <p className={cn("mt-3 leading-7", index === 1 ? "text-[#E6D8C6]/76" : "text-[#514840]/76")}>
+                  {item.copy}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
 
-            <div className="lifted-shadow overflow-hidden rounded-[40px] border border-black/8 bg-[#FCFBFA]">
-              <div className="grid border-b border-black/8 bg-[#F8F2EE] md:grid-cols-2">
-                <div className="border-b border-black/8 px-6 py-5 md:border-b-0 md:border-r">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-black/45">
-                    Without follow-up
-                  </p>
-                </div>
-                <div className="px-6 py-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#CF4500]">
-                    With FollowLoop
-                  </p>
-                </div>
-              </div>
+      <section id="how" className="px-4 py-24">
+        <div className="mx-auto max-w-6xl">
+          <SectionIntro
+            eyebrow="How it works"
+            title="A calm path from visit to follow-up."
+            copy="The flow is simple enough for busy teams and respectful enough for the people receiving the call."
+            center
+          />
 
-              <div className="grid md:grid-cols-2">
-                {comparison.map((row, index) => (
-                  <div key={row.left} className="contents">
-                    <div
-                      className={`border-black/8 px-6 py-6 text-base leading-7 text-black/65 ${
-                        index < comparison.length - 1 ? "border-b" : ""
-                      } md:border-r`}
-                    >
-                      {row.left}
-                    </div>
-                    <div
-                      className={`px-6 py-6 text-base leading-7 text-black/80 ${
-                        index < comparison.length - 1 ? "border-b border-black/8" : ""
-                      }`}
-                    >
-                      {row.right}
-                    </div>
-                  </div>
-                ))}
-              </div>
+          <div className="mt-16 grid gap-4 lg:grid-cols-4">
+            {workflow.map((item) => (
+              <article key={item.step} className="rounded-[30px] border border-[#171411]/10 bg-[#FBF7EF] p-6 shadow-[0_18px_42px_rgba(28,23,19,0.07)]">
+                <span className="grid h-12 w-12 place-items-center rounded-full bg-[#E8DED3] text-sm font-semibold text-[#8F513D]">
+                  {item.step}
+                </span>
+                <h3 className="mt-8 text-2xl font-semibold">{item.title}</h3>
+                  <p className="mt-3 leading-7 text-[#514840]/74">{item.copy}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-[#E8DED3] px-4 py-24">
+        <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+          <div>
+            <SectionIntro
+              eyebrow="What the assistant does"
+              title="It checks in, listens, captures, and routes."
+              copy="The assistant is not trying to be the team. It helps the team know what happened after the visit and where a human should step in."
+            />
+            <div className="mt-8 flex flex-wrap gap-3">
+              {actions.map((action) => (
+                <span key={action} className="rounded-full border border-[#171411]/10 bg-[#FBF7EF] px-5 py-3 text-sm font-semibold text-[#514840]">
+                  {action}
+                </span>
+              ))}
             </div>
           </div>
-        </section>
 
-        <section
-          id="use-cases"
-          className="relative mx-auto w-full max-w-[1280px] px-4 py-20 sm:px-6 lg:px-8 lg:py-28"
-        >
-          <div className="pointer-events-none absolute right-4 top-8 text-[4rem] font-semibold tracking-[-0.09em] text-black/[0.035] sm:text-[6.5rem]">
-            CARE
-          </div>
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <SectionLabel>Use cases</SectionLabel>
-              <h2 className="mt-6 max-w-[12ch] text-balance text-4xl font-semibold leading-[0.98] tracking-[-0.05em] sm:text-5xl">
-                Built for teams whose work continues after they leave.
-              </h2>
+          <div className="overflow-hidden rounded-[32px] border border-[#171411]/10 bg-[#FBF7EF] shadow-[0_22px_60px_rgba(28,23,19,0.12)]">
+            <div className="grid grid-cols-2 border-b border-[#171411]/10 text-sm font-semibold">
+              <div className="border-r border-[#171411]/10 px-5 py-5 text-[#6E635A]">Without follow-up</div>
+              <div className="px-5 py-5 text-[#8F513D]">With FollowLoop</div>
             </div>
-            <p className="max-w-[30rem] text-lg leading-8 text-black/66">
-              Every setting is different, but the need feels the same: stay
-              present without creating more manual work.
-            </p>
+            {comparison.map((row) => (
+              <div key={row.without} className="grid grid-cols-2 border-b border-[#171411]/10 last:border-b-0">
+                <p className="border-r border-[#171411]/10 px-5 py-6 leading-7 text-[#514840]/65">{row.without}</p>
+                <p className="px-5 py-6 leading-7 text-[#171411]">{row.with}</p>
+              </div>
+            ))}
           </div>
+        </div>
+      </section>
+
+      <section id="use-cases" className="px-4 py-24">
+        <div className="mx-auto max-w-6xl">
+          <SectionIntro
+            eyebrow="Use cases"
+            title="Made for service moments that deserve a second touch."
+            copy="Every business has a different visit. The need is the same: help people feel heard after it ends."
+          />
 
           <div className="mt-14 grid gap-6 md:grid-cols-2">
             {useCases.map((item, index) => (
-              <article
-                key={item.title}
-                className={`lifted-shadow relative overflow-hidden rounded-[40px] border border-black/8 p-6 sm:p-8 ${
-                  index === 1 || index === 2 ? "bg-[#FCFBFA]" : "bg-[#F8F2EE]"
-                }`}
-              >
-                <div className="grid gap-6 sm:grid-cols-[160px_1fr] sm:items-center">
-                  <div className="relative mx-auto sm:mx-0">
-                    <div className="absolute inset-[-14px] rounded-full border orbital-stroke" />
-                    <div className="h-40 w-40 overflow-hidden rounded-full bg-[radial-gradient(circle_at_35%_30%,rgba(255,255,255,0.58),transparent_26%),linear-gradient(180deg,#DFC5B5_0%,#B67E66_100%)] p-3">
-                      <div className="flex h-full w-full items-end justify-center rounded-full bg-[radial-gradient(circle_at_50%_18%,rgba(255,255,255,0.4),transparent_32%),linear-gradient(180deg,#C58E74_0%,#8A5746_100%)]">
-                        <div className="h-[74%] w-[74%] rounded-t-full bg-[linear-gradient(180deg,#F5D6C3_0%,#E5B89F_100%)]" />
-                      </div>
-                    </div>
-                    <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-[#141413] px-4 py-2 text-xs font-medium text-[#F3F0EE]">
-                      {index === 0
-                        ? "Recovery calls"
-                        : index === 1
-                          ? "Aftercare"
-                          : index === 2
-                            ? "Experience checks"
-                            : "Post-job trust"}
-                    </div>
-                  </div>
-
+              <article key={item.title} className="rounded-[34px] border border-[#171411]/10 bg-[#FBF7EF] p-7 shadow-[0_18px_46px_rgba(28,23,19,0.08)]">
+                <div className="grid gap-7 sm:grid-cols-[150px_1fr] sm:items-center">
+                  <PersonShape label={item.label} index={index} />
                   <div>
-                    <h3 className="text-3xl font-semibold tracking-[-0.04em]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-3 max-w-[28rem] text-base leading-7 text-black/68">
-                      {item.copy}
-                    </p>
+                    <h3 className="text-3xl font-semibold">{item.title}</h3>
+                    <p className="mt-4 leading-7 text-[#514840]/76">{item.copy}</p>
                   </div>
                 </div>
               </article>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section
-          id="trust"
-          className="mx-auto w-full max-w-[1280px] px-4 py-20 sm:px-6 lg:px-8 lg:py-28"
-        >
-          <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-            <div className="rounded-[40px] bg-[#141413] p-8 text-[#F3F0EE] sm:p-10">
-              <SectionLabel>Human by design</SectionLabel>
-              <h2 className="mt-6 max-w-[12ch] text-balance text-4xl font-semibold leading-[0.98] tracking-[-0.05em] text-[#F3F0EE] sm:text-5xl">
-                AI can feel cold. This should not.
-              </h2>
-              <p className="mt-5 max-w-[30rem] text-lg leading-8 text-[#F3F0EE]/72">
-                The assistant is designed to sound calm, brief, and helpful. It
-                does not replace doctors, care teams, or service professionals.
-                It makes sure the right human knows when someone needs help.
-              </p>
-            </div>
+      <section id="trust" className="bg-[#211D19] px-4 py-24 text-[#FBF7EF]">
+        <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
+          <SectionIntro
+            eyebrow="Trust and human touch"
+            title="AI should make follow-up feel warmer, not colder."
+            copy="The assistant is designed to sound calm, short, and helpful. It does not replace doctors or service teams. When someone needs support, the hand-off goes back to a human."
+            dark
+          />
+          <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+            {[
+              "Short calls with clear questions.",
+              "Plain language that respects the person.",
+              "Human hand-off when something matters.",
+            ].map((item, index) => (
+              <div key={item} className="rounded-[28px] border border-[#FBF7EF]/10 bg-[#2C2722] p-6">
+                <p className="text-sm font-semibold text-[#D8B69F]">0{index + 1}</p>
+                <p className="mt-4 leading-7 text-[#E6D8C6]/78">{item}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-            <div className="grid gap-4">
-              {[
-                "Short calls, clear questions, and a tone that respects the person on the other end.",
-                "No pretending to be a doctor, provider, or technician. The role stays simple and honest.",
-                "When someone sounds worried, confused, or unwell, the conversation is passed back to a human team.",
-              ].map((item, index) => (
-                <div
-                  key={item}
-                  className="lifted-shadow rounded-[32px] border border-black/8 bg-[#FCFBFA] p-6"
-                >
-                  <div className="flex items-start gap-4">
-                    <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFF0E8] text-sm font-semibold text-[#CF4500]">
-                      0{index + 1}
-                    </span>
-                    <p className="text-base leading-7 text-black/72">{item}</p>
-                  </div>
-                </div>
+      <section className="bg-[#FBF7EF] px-4 py-24">
+        <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+          <SectionIntro
+            eyebrow="Sample follow-up"
+            title="A call that feels simple and respectful."
+            copy="The script opens gently, asks a few useful questions, and gives the person room to say what they need."
+          />
+
+          <div className="rounded-[34px] border border-[#171411]/10 bg-[#F2ECE3] p-6 shadow-[0_22px_58px_rgba(28,23,19,0.1)]">
+            <p className="rounded-[26px] bg-[#211D19] p-6 text-xl leading-8 text-[#FBF7EF]">
+              &quot;Hello, I&apos;m calling from City Care Hospital to check how you&apos;re feeling after your recent visit. Is this a good time for a quick check-in?&quot;
+            </p>
+            <div className="mt-5 space-y-3">
+              {scriptQuestions.map((question) => (
+                <p key={question} className="rounded-[22px] border border-[#171411]/10 bg-[#FBF7EF] px-5 py-4 leading-7 text-[#514840]">
+                  {question}
+                </p>
               ))}
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section className="mx-auto w-full max-w-[1280px] px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-          <div className="lifted-shadow overflow-hidden rounded-[40px] border border-black/8 bg-[#FCFBFA]">
-            <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.05fr_0.95fr] lg:p-10">
-              <div>
-                <SectionLabel>Sample follow-up</SectionLabel>
-                <h2 className="mt-6 max-w-[12ch] text-balance text-4xl font-semibold leading-[0.98] tracking-[-0.05em] sm:text-5xl">
-                  A call that sounds present, not robotic.
-                </h2>
-                <div className="mt-8 rounded-[32px] border border-[#F37338]/18 bg-[#FFF8F3] p-5 sm:p-6">
-                  <p className="text-lg leading-8 text-black/80">
-                    &ldquo;Hello, I&apos;m calling from City Care Hospital to
-                    check how you&apos;re feeling after your recent visit. Is
-                    this a good time for a quick check-in?&rdquo;
-                  </p>
-                </div>
-              </div>
-
-              <div className="rounded-[32px] bg-[#F8F2EE] p-5 sm:p-6">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-black/45">
-                  Example questions
-                </p>
-                <div className="mt-5 space-y-3">
-                  {[
-                    "Are you feeling better, the same, or worse?",
-                    "Were the instructions clear?",
-                    "Is there anything you want our team to know?",
-                  ].map((question, index) => (
-                    <div
-                      key={question}
-                      className="rounded-[24px] border border-black/8 bg-[#FCFBFA] p-4"
-                    >
-                      <p className="text-xs uppercase tracking-[0.14em] text-[#CF4500]">
-                        Prompt {index + 1}
-                      </p>
-                      <p className="mt-2 text-base leading-7 text-black/76">
-                        {question}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
+      <section id="contact" className="px-4 py-24">
+        <div className="mx-auto max-w-6xl rounded-[40px] bg-[#A8735E] px-7 py-12 shadow-[0_26px_70px_rgba(79,50,40,0.18)] sm:px-12">
+          <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-center">
+            <div>
+              <Eyebrow>Ready after the visit</Eyebrow>
+              <h2 className="mt-4 max-w-3xl text-4xl font-semibold leading-tight text-[#171411] sm:text-6xl">
+                Turn silence after service into trust.
+              </h2>
+              <p className="mt-5 max-w-2xl text-lg leading-8 text-[#2E231D]/78">
+                Stay present after the visit, catch problems early, and build stronger relationships.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <ButtonLink href="mailto:hello@followloop.ai">Book a demo</ButtonLink>
+              <ButtonLink targetId="product" variant="secondary">
+                View product story
+              </ButtonLink>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section
-          id="contact"
-          className="mx-auto w-full max-w-[1280px] px-4 pb-20 pt-10 sm:px-6 lg:px-8 lg:pb-28"
-        >
-          <div className="lifted-shadow overflow-hidden rounded-[40px] border border-black/8 bg-[radial-gradient(circle_at_top_right,rgba(243,115,56,0.18),transparent_24%),#FCFBFA] px-6 py-10 sm:px-8 sm:py-12 lg:px-12">
-            <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
-              <div>
-                <SectionLabel>Final step</SectionLabel>
-                <h2 className="mt-6 max-w-[11ch] text-balance text-4xl font-semibold leading-[0.98] tracking-[-0.05em] sm:text-5xl">
-                  Turn silence after service into trust.
-                </h2>
-                <p className="mt-5 max-w-[35rem] text-lg leading-8 text-black/68">
-                  Stay present after the visit, catch problems early, and build
-                  stronger relationships.
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
-                <ButtonLink href="#top">Book a demo</ButtonLink>
-                <ButtonLink href="#product" variant="secondary">
-                  View product story
-                </ButtonLink>
-              </div>
+      <footer className="bg-[#171411] px-4 py-16 text-[#FBF7EF]">
+        <div className="mx-auto max-w-6xl">
+          <p className="max-w-3xl text-4xl font-semibold leading-tight sm:text-5xl">
+            Good service is remembered. Great follow-up is felt.
+          </p>
+          <div className="mt-12 grid gap-10 border-t border-[#FBF7EF]/10 pt-10 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <p className="text-sm font-semibold uppercase text-[#E6D8C6]/50">FollowLoop</p>
+              <p className="mt-4 leading-7 text-[#E6D8C6]/70">
+                AI follow-up for hospitals, clinics, and service businesses.
+              </p>
             </div>
+            {[
+              ["Product", "Product", "How it works", "Use cases"],
+              ["Trust", "Human hand-off", "Sample script", "Book a demo"],
+              ["Contact", "hello@followloop.ai", "Available for pilots", "Portfolio concept"],
+            ].map(([heading, first, second, third]) => (
+              <div key={heading}>
+                <p className="text-sm font-semibold uppercase text-[#E6D8C6]/50">{heading}</p>
+                <div className="mt-4 flex flex-col gap-3 text-[#E6D8C6]/74">
+                  <span>{first}</span>
+                  <span>{second}</span>
+                  <span>{third}</span>
+                </div>
+              </div>
+            ))}
           </div>
-        </section>
-
-        <footer className="bg-[#141413] text-[#F3F0EE]">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
-            <p className="max-w-[14ch] text-balance text-4xl font-semibold leading-[0.98] tracking-[-0.05em] sm:text-5xl">
-              Good service is remembered. Great follow-up is felt.
-            </p>
-
-            <div className="mt-12 grid gap-10 border-t border-white/10 pt-10 sm:grid-cols-2 lg:grid-cols-4">
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-white/42">
-                  Brand
-                </p>
-                <p className="mt-4 text-xl font-semibold tracking-[-0.04em]">
-                  CareLoop
-                </p>
-                <p className="mt-3 max-w-[16rem] text-sm leading-6 text-white/58">
-                  Thoughtful follow-up for hospitals, clinics, and service
-                  businesses.
-                </p>
-              </div>
-
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-white/42">
-                  Explore
-                </p>
-                <div className="mt-4 flex flex-col gap-3 text-sm text-white/72">
-                  <Link href="#product">Product</Link>
-                  <Link href="#how-it-works">How it works</Link>
-                  <Link href="#use-cases">Use cases</Link>
-                </div>
-              </div>
-
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-white/42">
-                  Trust
-                </p>
-                <div className="mt-4 flex flex-col gap-3 text-sm text-white/72">
-                  <Link href="#trust">Human hand-off</Link>
-                  <Link href="#contact">Book a demo</Link>
-                  <Link href="#top">Back to top</Link>
-                </div>
-              </div>
-
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-white/42">
-                  Contact
-                </p>
-                <div className="mt-4 flex flex-col gap-3 text-sm text-white/72">
-                  <a href="mailto:hello@careloop.ai">hello@careloop.ai</a>
-                  <a href="tel:+10000000000">+1 (000) 000-0000</a>
-                  <span>Available for pilots and demos</span>
-                </div>
-              </div>
-            </div>
-
-            <p className="mt-10 text-sm text-white/42">
-              © 2026 CareLoop. All rights reserved.
-            </p>
-          </div>
-        </footer>
-      </div>
+          <p className="mt-10 text-sm text-[#E6D8C6]/48">
+            &copy; 2026 FollowLoop. All rights reserved.
+          </p>
+        </div>
+      </footer>
     </main>
   );
 }

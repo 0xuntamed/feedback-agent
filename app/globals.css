@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f3f0ee;
-  --foreground: #141413;
-  --surface: #fcfbfa;
-  --orbital: #f37338;
-  --accent: #cf4500;
+  --background: #f1ece6;
+  --foreground: #171411;
+  --surface: #fbf8f2;
+  --orbital: #a45a3e;
+  --accent: #8b4a34;
   --border-soft: rgba(20, 20, 19, 0.08);
 }
 
@@ -33,13 +33,13 @@ body {
 }
 
 ::selection {
-  background: rgba(243, 115, 56, 0.18);
+  background: rgba(164, 90, 62, 0.18);
 }
 
 a,
 button,
 summary {
-  outline-color: rgba(207, 69, 0, 0.5);
+  outline-color: rgba(139, 74, 52, 0.5);
 }
 
 @utility text-balance {
@@ -61,7 +61,7 @@ summary {
 }
 
 @utility orbital-stroke {
-  border-color: rgba(243, 115, 56, 0.35);
+  border-color: rgba(164, 90, 62, 0.28);
 }
 
 @keyframes float-soft {
