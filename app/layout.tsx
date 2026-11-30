@@ -9,9 +9,9 @@ const sofiaSans = Sofia_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "FollowLoop | The Follow-Up Gap",
+  title: "StockLoop | The Reorder Gap",
   description:
-    "A warm, thoughtful landing page for an AI-powered follow-up assistant for hospitals and service businesses.",
+    "An AI voice agent that runs reorder phone lines for distributors and wholesalers, driven by live stock.",
 };
 
 export default function RootLayout({
