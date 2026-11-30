@@ -5,97 +5,97 @@ const navLinks = [
   { targetId: "product", label: "Product" },
   { targetId: "how", label: "How it works" },
   { targetId: "use-cases", label: "Use cases" },
-  { targetId: "trust", label: "Trust" },
+  { targetId: "trust", label: "Control" },
   { targetId: "contact", label: "Contact" },
 ];
 
 const gapPoints = [
   {
-    title: "People leave with questions",
-    copy: "Instructions make sense in the room. Later, small doubts can feel bigger.",
+    title: "Stores forget to reorder",
+    copy: "A shelf runs low on a busy day. By the time anyone calls, the order has gone to whoever reached them first.",
   },
   {
-    title: "Feedback comes after damage",
-    copy: "Teams often hear the truth only after a complaint, a bad review, or a lost customer.",
+    title: "Telecallers can't reach everyone",
+    copy: "A few reps can only dial so many accounts a day. The long tail of stores goes quiet between visits.",
   },
   {
-    title: "Trust fades in silence",
-    copy: "When no one checks in, even a good visit can feel unfinished.",
+    title: "Stock signals never reach the call",
+    copy: "Your warehouse knows what is low, aging, or back in stock. The person on the phone almost never does.",
   },
 ];
 
 const workflow = [
   {
     step: "01",
-    title: "Visit ends",
-    copy: "A patient, guest, or customer finishes their appointment or service.",
+    title: "Stock signals build",
+    copy: "Your catalog, live stock levels, and each store's order history flow into StockLoop.",
   },
   {
     step: "02",
-    title: "Team adds context",
-    copy: "Staff leave a short note so the follow-up feels relevant and personal.",
+    title: "A call gets triggered",
+    copy: "When a store is due to reorder or an item runs low, the agent queues a call automatically.",
   },
   {
     step: "03",
-    title: "FollowLoop calls",
-    copy: "The assistant checks in using the person's preferred language.",
+    title: "StockLoop calls the store",
+    copy: "The agent calls in the store's language, takes the reorder, and offers what is low or on promo.",
   },
   {
     step: "04",
-    title: "Humans get the right cases",
-    copy: "Important concerns are logged and sent back to your team.",
+    title: "Orders sync, exceptions route",
+    copy: "Confirmed orders push to your system. Price disputes and unusual requests go to a rep.",
   },
 ];
 
 const actions = [
-  "Checks how they are doing",
-  "Listens for concern or confusion",
-  "Captures honest feedback",
-  "Routes important cases",
+  "Places and takes reorders",
+  "Checks live stock before promising",
+  "Offers low and aging stock",
+  "Routes exceptions to a rep",
 ];
 
 const comparison = [
   {
-    without: "People wonder who to call if something feels wrong.",
-    with: "People receive a simple check-in and know someone is paying attention.",
+    without: "Stores reorder only when they remember, often from someone else.",
+    with: "Stores get a timely call and reorder from you first.",
   },
   {
-    without: "Small problems become public complaints.",
-    with: "Concerns are found early, while they are still easier to handle.",
+    without: "Slow-moving stock sits on the shelf until it is written off.",
+    with: "Aging stock gets offered to the right accounts while it still sells.",
   },
   {
-    without: "Staff spend time chasing unclear updates.",
-    with: "Teams see clean notes and step in only when it matters.",
+    without: "Reps burn the day dialing a routine call list.",
+    with: "The agent handles routine reorders; reps work the deals that need them.",
   },
 ];
 
 const useCases = [
   {
-    label: "Care",
-    title: "Hospitals and clinics",
-    copy: "Check on recovery, spot confusion early, and help people feel remembered after they leave.",
+    label: "FMCG",
+    title: "FMCG and grocery distributors",
+    copy: "Keep kirana and retail shelves stocked with weekly reorder calls that never miss an account.",
   },
   {
-    label: "Dental",
-    title: "Dental practices",
-    copy: "Follow up after treatment so pain, instructions, and anxiety do not sit unanswered.",
+    label: "Pharma",
+    title: "Pharma and medical supply",
+    copy: "Call pharmacies on cycle, confirm availability, and capture reorders without growing the tele-sales team.",
   },
   {
-    label: "Aesthetic",
-    title: "Med spas",
-    copy: "Make aftercare feel personal and invite honest feedback while the experience is fresh.",
+    label: "Parts",
+    title: "Auto and spare parts",
+    copy: "Take parts reorders over the phone with live availability, so counters never over-promise stock.",
   },
   {
-    label: "Service",
-    title: "Home and service businesses",
-    copy: "Check in after repairs, installs, or visits so customers know the job still matters.",
+    label: "Build",
+    title: "Building materials and hardware",
+    copy: "Ring sites and dealers before they run short, and move bulk stock before the season turns.",
   },
 ];
 
 const scriptQuestions = [
-  "Are you feeling better, the same, or worse?",
-  
-  "Is there anything you want our team to know?",
+  "You usually take 20 cartons of this. Want the same again this week?",
+
+  "I have an offer on a fast-mover. Shall I add a couple of cartons?",
 ];
 
 function cn(...classes: Array<string | false | undefined>) {
@@ -199,12 +199,12 @@ function ProductConsole() {
             Call opening
           </p>
           <p className="mt-5 text-2xl font-semibold leading-snug text-[#171411]">
-            &quot;Hi, I&apos;m calling from City Care to check how you&apos;re doing
-            after your visit.&quot;
+            &quot;Hi, this is the ordering line for Sharma Distributors. Ready to
+            take your reorder?&quot;
           </p>
           <div className="mt-8 h-px bg-[#171411]/10" />
           <p className="mt-5 text-sm leading-6 text-[#514840]/72">
-            Preferred language: Arabic. Tone: short, calm, helpful.
+            Preferred language: Hindi. Tone: short, friendly, quick.
           </p>
         </div>
 
@@ -212,22 +212,22 @@ function ProductConsole() {
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-xs font-semibold uppercase text-[#6C7565]">
-                Follow-up summary
+                Order summary
               </p>
               <p className="mt-2 text-2xl font-semibold text-[#171411]">
-                Feeling better, one concern
+                18 cartons, one flag
               </p>
             </div>
             <span className="rounded-full bg-[#E1E8D9] px-4 py-2 text-xs font-semibold text-[#56634E]">
-              Review
+              Sync
             </span>
           </div>
 
           <div className="mt-8 space-y-5">
             {[
-              ["Feeling", "Better than yesterday"],
-              ["Question", "Unsure about evening medication"],
-              ["Request", "Would like a quick call back"],
+              ["Reorder", "18 cartons across 4 SKUs"],
+              ["Upsell", "Added promo item, +2 cartons"],
+              ["Flag", "Wants price on a bulk pallet"],
             ].map(([label, value]) => (
               <div key={label} className="grid grid-cols-[110px_1fr] gap-4 border-t border-[#171411]/10 pt-5">
                 <span className="text-sm text-[#514840]/62">{label}</span>
@@ -241,14 +241,14 @@ function ProductConsole() {
           <p className="text-xs font-semibold uppercase text-[#E6D8C6]/60">
             Routed to human
           </p>
-          <p className="mt-5 text-3xl font-semibold leading-tight">Care team</p>
+          <p className="mt-5 text-3xl font-semibold leading-tight">Sales rep</p>
           <p className="mt-4 text-sm leading-6 text-[#E6D8C6]/72">
-            A human gets the concern, the summary, and the suggested next step.
+            A rep gets the order, the transcript, and the bulk-pricing request.
           </p>
           <div className="mt-8 rounded-[24px] border border-[#FBF7EF]/12 p-4">
             <p className="text-sm font-semibold">Next step</p>
             <p className="mt-2 text-sm leading-6 text-[#E6D8C6]/72">
-              Call back within one business day.
+              Call back with pallet pricing today.
             </p>
           </div>
         </div>
@@ -294,9 +294,9 @@ export default function Home() {
             className="flex items-center gap-3 rounded-full px-2"
           >
             <span className="grid h-10 w-10 place-items-center rounded-full bg-[#171411] text-sm font-semibold text-[#FBF7EF]">
-              FL
+              SL
             </span>
-            <span className="font-semibold">FollowLoop</span>
+            <span className="font-semibold">StockLoop</span>
           </SectionLink>
 
           <nav aria-label="Primary navigation" className="hidden items-center gap-7 text-sm text-[#514840]/78 lg:flex">
@@ -345,12 +345,12 @@ export default function Home() {
         <div className="absolute left-1/2 top-40 -z-10 h-[420px] w-[420px] -translate-x-1/2 rounded-full border border-[#9C614A]/16" />
 
         <div className="mx-auto max-w-6xl text-center">
-          <Eyebrow>Post-visit trust for care and service teams</Eyebrow>
+          <Eyebrow>Agentic reorder calls for distributors and wholesalers</Eyebrow>
           <h1 className="mx-auto mt-6 max-w-5xl text-5xl font-semibold leading-none sm:text-7xl lg:text-8xl">
-            The Follow-Up Gap
+            The Reorder Gap
           </h1>
           <p className="mx-auto mt-6 max-w-3xl text-xl leading-8 text-[#514840]/82">
-            FollowLoop helps hospitals, clinics, and service businesses check in after a visit, hear honest feedback, spot concerns early, and send the right cases back to a human team.
+            StockLoop runs your reorder phone lines with an AI voice agent. It calls stores on their cycle, knows what is low, takes the order, and syncs it straight into your system.
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <ButtonLink targetId="how" className="w-full max-w-xs sm:w-auto">
@@ -360,8 +360,16 @@ export default function Home() {
               Explore use cases
             </ButtonLink>
           </div>
+          <p className="mt-5">
+            <a
+              href="/console"
+              className="text-sm font-semibold text-[#8F513D] underline underline-offset-8 hover:text-[#171411]"
+            >
+              Try the live sales-desk console →
+            </a>
+          </p>
           <p className="mx-auto mt-6 max-w-2xl text-sm leading-6 text-[#514840]/66">
-            Built for teams that want people to feel cared for after they walk out, hang up, or close the door.
+            Built for distributors who want every account reordering on time, without hiring another floor of telecallers.
           </p>
         </div>
 
@@ -372,8 +380,8 @@ export default function Home() {
         <div className="mx-auto grid max-w-6xl gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <SectionIntro
             eyebrow="The problem"
-            title="Good service often goes quiet too soon."
-            copy="The visit ends, but questions and feelings keep moving. The Follow-Up Gap is the quiet space where small concerns become bigger problems."
+            title="Your reorders still live on the phone."
+            copy="Stores run low, reps run out of hours, and your stock data never makes it onto the call. The Reorder Gap is where easy sales quietly go to a competitor."
           />
 
           <div className="space-y-5">
@@ -404,8 +412,8 @@ export default function Home() {
         <div className="mx-auto max-w-6xl">
           <SectionIntro
             eyebrow="How it works"
-            title="A calm path from visit to follow-up."
-            copy="The flow is simple enough for busy teams and respectful enough for the people receiving the call."
+            title="A clear path from stock signal to synced order."
+            copy="Simple enough for a busy sales desk, and quick enough that stores actually stay on the line."
             center
           />
 
@@ -427,9 +435,9 @@ export default function Home() {
         <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
           <div>
             <SectionIntro
-              eyebrow="What the assistant does"
-              title="It checks in, listens, captures, and routes."
-              copy="The assistant is not trying to be the team. It helps the team know what happened after the visit and where a human should step in."
+              eyebrow="What the agent does"
+              title="It calls, takes the order, checks stock, and routes."
+              copy="The agent is not your sales team. It handles the routine reorder calls so your reps spend their time where deals are actually made."
             />
             <div className="mt-8 flex flex-wrap gap-3">
               {actions.map((action) => (
@@ -442,8 +450,8 @@ export default function Home() {
 
           <div className="overflow-hidden rounded-[32px] border border-[#171411]/10 bg-[#FBF7EF] shadow-[0_22px_60px_rgba(28,23,19,0.12)]">
             <div className="grid grid-cols-2 border-b border-[#171411]/10 text-sm font-semibold">
-              <div className="border-r border-[#171411]/10 px-5 py-5 text-[#6E635A]">Without follow-up</div>
-              <div className="px-5 py-5 text-[#8F513D]">With FollowLoop</div>
+              <div className="border-r border-[#171411]/10 px-5 py-5 text-[#6E635A]">Without StockLoop</div>
+              <div className="px-5 py-5 text-[#8F513D]">With StockLoop</div>
             </div>
             {comparison.map((row) => (
               <div key={row.without} className="grid grid-cols-2 border-b border-[#171411]/10 last:border-b-0">
@@ -459,8 +467,8 @@ export default function Home() {
         <div className="mx-auto max-w-6xl">
           <SectionIntro
             eyebrow="Use cases"
-            title="Made for service moments that deserve a second touch."
-            copy="Every business has a different visit. The need is the same: help people feel heard after it ends."
+            title="Built for businesses that live and die by the reorder."
+            copy="Different products, same truth: the order goes to whoever reaches the store first."
           />
 
           <div className="mt-14 grid gap-6 md:grid-cols-2">
@@ -482,16 +490,16 @@ export default function Home() {
       <section id="trust" className="bg-[#211D19] px-4 py-24 text-[#FBF7EF]">
         <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
           <SectionIntro
-            eyebrow="Trust and human touch"
-            title="AI should make follow-up feel warmer, not colder."
-            copy="The assistant is designed to sound calm, short, and helpful. It does not replace doctors or service teams. When someone needs support, the hand-off goes back to a human."
+            eyebrow="Control and accuracy"
+            title="AI should make ordering faster, not messier."
+            copy="The agent only confirms what is actually in stock, speaks plainly in the store's language, and hands off to a rep the moment a call needs human judgment."
             dark
           />
           <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
             {[
-              "Short calls with clear questions.",
-              "Plain language that respects the person.",
-              "Human hand-off when something matters.",
+              "Only promises stock it can verify.",
+              "Plain language in the store's own tongue.",
+              "Rep hand-off for pricing and disputes.",
             ].map((item, index) => (
               <div key={item} className="rounded-[28px] border border-[#FBF7EF]/10 bg-[#2C2722] p-6">
                 <p className="text-sm font-semibold text-[#D8B69F]">0{index + 1}</p>
@@ -505,14 +513,14 @@ export default function Home() {
       <section className="bg-[#FBF7EF] px-4 py-24">
         <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <SectionIntro
-            eyebrow="Sample follow-up"
-            title="A call that feels simple and respectful."
-            copy="The script opens gently, asks a few useful questions, and gives the person room to say what they need."
+            eyebrow="Sample reorder call"
+            title="A call that gets to the order fast."
+            copy="It opens friendly, confirms the usual, nudges what is low or on offer, and lets the store add or cut in seconds."
           />
 
           <div className="rounded-[34px] border border-[#171411]/10 bg-[#F2ECE3] p-6 shadow-[0_22px_58px_rgba(28,23,19,0.1)]">
             <p className="rounded-[26px] bg-[#211D19] p-6 text-xl leading-8 text-[#FBF7EF]">
-              &quot;Hello, I&apos;m calling from City Care Hospital to check how you&apos;re feeling after your recent visit. Is this a good time for a quick check-in?&quot;
+              &quot;Hello, this is the ordering line for Sharma Distributors. Quick reorder check, is now a good time?&quot;
             </p>
             <div className="mt-5 space-y-3">
               {scriptQuestions.map((question) => (
@@ -529,16 +537,16 @@ export default function Home() {
         <div className="mx-auto max-w-6xl rounded-[40px] bg-[#A8735E] px-7 py-12 shadow-[0_26px_70px_rgba(79,50,40,0.18)] sm:px-12">
           <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-center">
             <div>
-              <Eyebrow>Ready after the visit</Eyebrow>
+              <Eyebrow>Ready for your next cycle</Eyebrow>
               <h2 className="mt-4 max-w-3xl text-4xl font-semibold leading-tight text-[#171411] sm:text-6xl">
-                Turn silence after service into trust.
+                Turn missed reorders into captured orders.
               </h2>
               <p className="mt-5 max-w-2xl text-lg leading-8 text-[#2E231D]/78">
-                Stay present after the visit, catch problems early, and build stronger relationships.
+                Reach every account on time, move the right stock, and free your reps for the deals that matter.
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <ButtonLink href="mailto:hello@followloop.ai">Book a demo</ButtonLink>
+              <ButtonLink href="mailto:hello@stockloop.ai">Book a demo</ButtonLink>
               <ButtonLink targetId="product" variant="secondary">
                 View product story
               </ButtonLink>
@@ -550,19 +558,19 @@ export default function Home() {
       <footer className="bg-[#171411] px-4 py-16 text-[#FBF7EF]">
         <div className="mx-auto max-w-6xl">
           <p className="max-w-3xl text-4xl font-semibold leading-tight sm:text-5xl">
-            Good service is remembered. Great follow-up is felt.
+            Good distributors deliver. Great ones never miss a reorder.
           </p>
           <div className="mt-12 grid gap-10 border-t border-[#FBF7EF]/10 pt-10 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <p className="text-sm font-semibold uppercase text-[#E6D8C6]/50">FollowLoop</p>
+              <p className="text-sm font-semibold uppercase text-[#E6D8C6]/50">StockLoop</p>
               <p className="mt-4 leading-7 text-[#E6D8C6]/70">
-                AI follow-up for hospitals, clinics, and service businesses.
+                Agentic reorder calls for distributors, wholesalers, and manufacturers.
               </p>
             </div>
             {[
               ["Product", "Product", "How it works", "Use cases"],
-              ["Trust", "Human hand-off", "Sample script", "Book a demo"],
-              ["Contact", "hello@followloop.ai", "Available for pilots", "Portfolio concept"],
+              ["Control", "Rep hand-off", "Sample call", "Book a demo"],
+              ["Contact", "hello@stockloop.ai", "Available for pilots", "Portfolio concept"],
             ].map(([heading, first, second, third]) => (
               <div key={heading}>
                 <p className="text-sm font-semibold uppercase text-[#E6D8C6]/50">{heading}</p>
@@ -575,7 +583,7 @@ export default function Home() {
             ))}
           </div>
           <p className="mt-10 text-sm text-[#E6D8C6]/48">
-            &copy; 2026 FollowLoop. All rights reserved.
+            &copy; 2026 StockLoop. All rights reserved.
           </p>
         </div>
       </footer>
