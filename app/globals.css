@@ -30,16 +30,48 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sofia-sans), sans-serif;
+  caret-color: var(--accent);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
+/* Browser surfaces themed from the palette — the page carries its design
+   even in the parts the markup doesn't draw. */
 ::selection {
-  background: rgba(164, 90, 62, 0.18);
+  background: rgba(164, 90, 62, 0.2);
+  color: #171411;
+}
+
+:focus-visible {
+  outline: 2px solid rgba(139, 74, 52, 0.55);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 a,
 button,
 summary {
   outline-color: rgba(139, 74, 52, 0.5);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(139, 74, 52, 0.35) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 74, 52, 0.3);
+  border: 3px solid var(--background);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 74, 52, 0.5);
 }
 
 @utility text-balance {
@@ -104,7 +136,40 @@ summary {
 }
 
 .animate-rise-in {
-  animation: rise-in 0.8s ease-out both;
+  animation: rise-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Staggered hero entrance — one authored moment, settling top to bottom. */
+.stagger-1 {
+  animation: rise-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
+}
+.stagger-2 {
+  animation: rise-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+}
+.stagger-3 {
+  animation: rise-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+}
+.stagger-4 {
+  animation: rise-in 1s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both;
+}
+
+/* Warm focal glow behind the hero. */
+.hero-glow {
+  background:
+    radial-gradient(60% 50% at 50% 30%, rgba(164, 90, 62, 0.16), transparent 70%),
+    radial-gradient(40% 40% at 78% 24%, rgba(112, 121, 102, 0.12), transparent 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-soft,
+  .animate-drift,
+  .animate-rise-in,
+  .stagger-1,
+  .stagger-2,
+  .stagger-3,
+  .stagger-4 {
+    animation: none;
+  }
 }
 
 .grain-overlay {
