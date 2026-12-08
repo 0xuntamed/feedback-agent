@@ -1,21 +1,43 @@
 @import "tailwindcss";
 
+/* Beat-map ink set. Four inks and nothing else:
+   paper (the map sheet), ink (print), route (the loop), signal (exceptions only). */
 :root {
-  --background: #f1ece6;
-  --foreground: #171411;
-  --surface: #fbf8f2;
-  --orbital: #a45a3e;
-  --accent: #8b4a34;
-  --border-soft: rgba(20, 20, 19, 0.08);
+  --paper: #edf0ea;
+  --sheet: #f7f8f4;
+  --ink: #0f1720;
+  --ink-soft: #3d4852;
+  --route: #2341c9;
+  --route-tint: #c9d2f1;
+  --route-night: #9aabff;
+  --signal: #c4321c;
+  --signal-night: #ff8f78;
+  --contour: rgba(15, 23, 32, 0.075);
+
+  /* Kept for the /console surface, which still draws from these. */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --surface: var(--sheet);
+  --accent: var(--route);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
-  --color-orbital: var(--orbital);
   --color-accent: var(--accent);
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-route: var(--route);
+  --color-route-tint: var(--route-tint);
+  --color-route-night: var(--route-night);
+  --color-signal: var(--signal);
+  --color-signal-night: var(--signal-night);
   --font-sans: var(--font-sofia-sans);
+  --font-text: var(--font-barlow);
+  --font-sign: var(--font-barlow-condensed);
 }
 
 * {
@@ -23,40 +45,47 @@
 }
 
 html {
-  background: var(--background);
+  background: var(--paper);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--paper);
+  color: var(--ink);
   font-family: var(--font-sofia-sans), sans-serif;
-  caret-color: var(--accent);
+  caret-color: var(--route);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Browser surfaces themed from the palette — the page carries its design
-   even in the parts the markup doesn't draw. */
+/* Browser surfaces drawn from the same four inks. */
 ::selection {
-  background: rgba(164, 90, 62, 0.2);
-  color: #171411;
+  background: rgba(35, 65, 201, 0.2);
+  color: var(--ink);
+}
+
+.on-night ::selection {
+  background: rgba(154, 171, 255, 0.32);
+  color: var(--sheet);
 }
 
 :focus-visible {
-  outline: 2px solid rgba(139, 74, 52, 0.55);
-  outline-offset: 2px;
-  border-radius: 6px;
+  outline: 2px solid var(--route);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
-a,
-button,
-summary {
-  outline-color: rgba(139, 74, 52, 0.5);
+.on-night :focus-visible {
+  outline-color: var(--route-night);
+}
+
+a {
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1.5px;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(139, 74, 52, 0.35) transparent;
+  scrollbar-color: rgba(15, 23, 32, 0.32) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -65,13 +94,13 @@ summary {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(139, 74, 52, 0.3);
-  border: 3px solid var(--background);
+  background: rgba(15, 23, 32, 0.28);
+  border: 3px solid var(--paper);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(139, 74, 52, 0.5);
+  background: var(--route);
 }
 
 @utility text-balance {
@@ -82,107 +111,108 @@ summary {
   text-wrap: pretty;
 }
 
-@utility lifted-shadow {
+@utility tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Paper sheet lifted off the map table: offset, soft, ink-tinted. */
+@utility sheet-shadow {
   box-shadow:
-    0 24px 60px rgba(20, 20, 19, 0.07),
-    0 4px 20px rgba(20, 20, 19, 0.04);
+    0 1px 0 rgba(15, 23, 32, 0.06),
+    0 18px 40px -18px rgba(15, 23, 32, 0.28);
 }
 
-@utility soft-ring {
-  box-shadow: inset 0 0 0 1px var(--border-soft);
-}
+/* ---------------------------------------------------------------------------
+   The one authored motion moment: the beat is driven.
+   The planned loop is always visible underneath (route-tint), so nothing
+   starts empty. The solid route draws out from the depot; each stop lights
+   as the line reaches it, and its label comes up from a dim default.
+   --------------------------------------------------------------------------- */
 
-@utility orbital-stroke {
-  border-color: rgba(164, 90, 62, 0.28);
-}
-
-@keyframes float-soft {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
-@keyframes drift {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  50% {
-    transform: rotate(6deg);
-  }
-}
-
-@keyframes rise-in {
+@keyframes route-draw {
   from {
-    opacity: 0;
-    transform: translateY(18px);
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes stop-light {
+  0% {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes label-up {
+  from {
+    opacity: 0.38;
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
-.animate-float-soft {
-  animation: float-soft 8s ease-in-out infinite;
+@keyframes ring-open {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
-.animate-drift {
-  animation: drift 14s ease-in-out infinite;
+.route-draw {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  animation: route-draw 2.4s linear 0.35s forwards;
 }
 
-.animate-rise-in {
-  animation: rise-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+.stop-light {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  animation: stop-light 0.55s cubic-bezier(0.16, 1, 0.3, 1) var(--at, 0s) forwards;
 }
 
-/* Staggered hero entrance — one authored moment, settling top to bottom. */
-.stagger-1 {
-  animation: rise-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
-}
-.stagger-2 {
-  animation: rise-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
-}
-.stagger-3 {
-  animation: rise-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
-}
-.stagger-4 {
-  animation: rise-in 1s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both;
+.stop-label {
+  opacity: 0.38;
+  animation: label-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) var(--at, 0s) forwards;
 }
 
-/* Warm focal glow behind the hero. */
-.hero-glow {
-  background:
-    radial-gradient(60% 50% at 50% 30%, rgba(164, 90, 62, 0.16), transparent 70%),
-    radial-gradient(40% 40% at 78% 24%, rgba(112, 121, 102, 0.12), transparent 70%);
+.ring-open {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: ring-open 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--at, 0s) forwards;
+}
+
+/* Below lg the map is under the fold: hold the draw until it is seen. */
+@media (max-width: 1023px) {
+  .beat-drive:not([data-run]) .route-draw,
+  .beat-drive:not([data-run]) .stop-light,
+  .beat-drive:not([data-run]) .stop-label,
+  .beat-drive:not([data-run]) .ring-open {
+    animation-play-state: paused;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-float-soft,
-  .animate-drift,
-  .animate-rise-in,
-  .stagger-1,
-  .stagger-2,
-  .stagger-3,
-  .stagger-4 {
+  .route-draw,
+  .stop-light,
+  .stop-label,
+  .ring-open {
     animation: none;
+    stroke-dashoffset: 0;
+    transform: none;
+    opacity: 1;
   }
-}
-
-.grain-overlay {
-  position: relative;
-}
-
-.grain-overlay::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(rgba(20, 20, 19, 0.035) 0.5px, transparent 0.5px);
-  background-size: 10px 10px;
-  opacity: 0.25;
 }
