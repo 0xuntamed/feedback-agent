@@ -1,178 +1,511 @@
-import { buttonVariants } from "@/components/ui/button";
-import { SectionLink } from "@/components/ui/section-link";
+// StockLoop landing page, drawn as a distributor's beat map.
+// Every store is a stop, the depot holds live stock, and the loop is the
+// weekly reorder call. All store, product and call data here is synthetic.
+
+import { DriveWhenSeen } from "@/components/drive-when-seen";
+
+const CONTACT = "mailto:hello@stockloop.ai";
 
 const navLinks = [
-  { targetId: "product", label: "Product" },
-  { targetId: "how", label: "How it works" },
-  { targetId: "use-cases", label: "Use cases" },
-  { targetId: "trust", label: "Control" },
-  { targetId: "contact", label: "Contact" },
-];
-
-const gapPoints = [
-  {
-    title: "Stores forget to reorder",
-    copy: "A shelf runs low on a busy day. By the time anyone calls, the order has gone to whoever reached them first.",
-  },
-  {
-    title: "Telecallers can't reach everyone",
-    copy: "A few reps can only dial so many accounts a day. The long tail of stores goes quiet between visits.",
-  },
-  {
-    title: "Stock signals never reach the call",
-    copy: "Your warehouse knows what is low, aging, or back in stock. The person on the phone almost never does.",
-  },
-];
-
-const workflow = [
-  {
-    step: "01",
-    title: "Stock signals build",
-    copy: "Your catalog, live stock levels, and each store's order history flow into StockLoop.",
-  },
-  {
-    step: "02",
-    title: "A call gets triggered",
-    copy: "When a store is due to reorder or an item runs low, the agent queues a call automatically.",
-  },
-  {
-    step: "03",
-    title: "StockLoop calls the store",
-    copy: "The agent calls in the store's language, takes the reorder, and offers what is low or on promo.",
-  },
-  {
-    step: "04",
-    title: "Orders sync, exceptions route",
-    copy: "Confirmed orders push to your system. Price disputes and unusual requests go to a rep.",
-  },
-];
-
-const actions = [
-  "Places and takes reorders",
-  "Checks live stock before promising",
-  "Offers low and aging stock",
-  "Routes exceptions to a rep",
-];
-
-const comparison = [
-  {
-    without: "Stores reorder only when they remember, often from someone else.",
-    with: "Stores get a timely call and reorder from you first.",
-  },
-  {
-    without: "Slow-moving stock sits on the shelf until it is written off.",
-    with: "Aging stock gets offered to the right accounts while it still sells.",
-  },
-  {
-    without: "Reps burn the day dialing a routine call list.",
-    with: "The agent handles routine reorders; reps work the deals that need them.",
-  },
-];
-
-const useCases = [
-  {
-    label: "FMCG",
-    title: "FMCG and grocery distributors",
-    copy: "Keep kirana and retail shelves stocked with weekly reorder calls that never miss an account.",
-  },
-  {
-    label: "Pharma",
-    title: "Pharma and medical supply",
-    copy: "Call pharmacies on cycle, confirm availability, and capture reorders without growing the tele-sales team.",
-  },
-  {
-    label: "Parts",
-    title: "Auto and spare parts",
-    copy: "Take parts reorders over the phone with live availability, so counters never over-promise stock.",
-  },
-  {
-    label: "Build",
-    title: "Building materials and hardware",
-    copy: "Ring sites and dealers before they run short, and move bulk stock before the season turns.",
-  },
-];
-
-const scriptQuestions = [
-  "You usually take 20 cartons of this. Want the same again this week?",
-
-  "I have an offer on a fast-mover. Shall I add a couple of cartons?",
-];
-
-const controls = [
-  "Only promises stock it can verify.",
-  "Plain language in the store's own tongue.",
-  "Rep hand-off for pricing and disputes.",
+  { href: "#gap", label: "The gap" },
+  { href: "#how", label: "How it works" },
+  { href: "#call", label: "A sample call" },
+  { href: "#trades", label: "Trades" },
+  { href: "#control", label: "Control" },
 ];
 
 function cn(...classes: Array<string | false | undefined>) {
   return classes.filter(Boolean).join(" ");
 }
 
-function ButtonLink({
-  href,
-  targetId,
-  children,
-  variant = "primary",
-  className,
-}: {
-  href?: string;
-  targetId?: string;
-  children: React.ReactNode;
-  variant?: "primary" | "secondary" | "ghost";
-  className?: string;
-}) {
-  if (targetId) {
-    return (
-      <SectionLink
-        targetId={targetId}
-        className={buttonVariants({ variant, className })}
-      >
-        {children}
-      </SectionLink>
-    );
+/* ------------------------------------------------------------------ marks */
+
+function LoopMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden className={className}>
+      <path
+        d="M7 25 V13 L13 7 H25 V19 L19 25 Z"
+        fill="none"
+        stroke="var(--route)"
+        strokeWidth="3.4"
+        strokeLinejoin="round"
+      />
+      <rect x="3" y="21" width="8" height="8" rx="1.5" fill="var(--ink)" />
+      <circle cx="25" cy="13" r="3.2" fill="var(--sheet)" stroke="var(--ink)" strokeWidth="2.2" />
+    </svg>
+  );
+}
+
+function Arrow({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden className={cn("h-4 w-4", className)}>
+      <path
+        d="M3 10 H16 M11 5 L16 10 L11 15"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+const button = {
+  base: "inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-5 font-sign text-[1.12rem] font-semibold tracking-[0.01em] transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50",
+  primary: "bg-ink text-sheet hover:bg-route",
+  secondary: "border-[1.5px] border-ink/80 text-ink hover:border-route hover:text-route",
+  nightPrimary: "bg-sheet text-ink hover:bg-route-night",
+  nightSecondary: "border-[1.5px] border-sheet/55 text-sheet hover:border-route-night hover:text-route-night",
+};
+
+/* -------------------------------------------------------------- beat map */
+
+type Pt = [number, number];
+
+// Smooth, deterministic contour ring (closed Catmull-Rom through a wobbled ellipse).
+function contour(cx: number, cy: number, r: number, stretch: number, seed: number) {
+  const n = 36;
+  const pts: Pt[] = [];
+  for (let i = 0; i < n; i++) {
+    const t = (i / n) * Math.PI * 2;
+    const rr =
+      r *
+      (1 +
+        0.11 * Math.sin(3 * t + seed) +
+        0.055 * Math.sin(5 * t + seed * 1.7) +
+        0.04 * Math.cos(2 * t + seed * 0.6));
+    pts.push([cx + rr * Math.cos(t) * stretch, cy + rr * Math.sin(t)]);
   }
+  const f = (p: Pt) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+  let d = `M${f(pts[0])}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n];
+    const p1 = pts[i];
+    const p2 = pts[(i + 1) % n];
+    const p3 = pts[(i + 2) % n];
+    const c1: Pt = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2: Pt = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${f(c1)} ${f(c2)} ${f(p2)}`;
+  }
+  return `${d}Z`;
+}
 
+const hills = [
+  { cx: 380, cy: 352, stretch: 1.35, seed: 0.4, radii: [36, 70, 104, 138, 172] },
+  { cx: 712, cy: 92, stretch: 1.2, seed: 2.1, radii: [28, 58, 88, 118] },
+  { cx: 40, cy: 590, stretch: 1.1, seed: 4.2, radii: [50, 92, 134] },
+];
+
+type StopState = "done" | "rep" | "live" | "next";
+
+type Stop = {
+  name: string;
+  note: string;
+  state: StopState;
+  x: number;
+  y: number;
+  at?: number;
+  /** Grid reference on the sheet (column A–E, row 1–4), cited wherever the stop appears. */
+  ref: string;
+  label: { x: number; y: number; anchor: "start" | "middle" };
+};
+
+// Delays line up with the route reaching each stop (2.4s linear draw from 0.35s).
+const stops: Stop[] = [
+  { name: "Gupta General Store", ref: "A3", note: "Hindi · usual order, confirmed", state: "done", x: 150, y: 360, at: 0.73, label: { x: 174, y: 356, anchor: "start" } },
+  { name: "Lakshmi Stores", ref: "B2", note: "Tamil · tea swapped to 1kg", state: "done", x: 290, y: 200, at: 1.45, label: { x: 290, y: 152, anchor: "middle" } },
+  { name: "Noor Supermarket", ref: "D2", note: "Arabic · fewer biscuits", state: "done", x: 470, y: 200, at: 1.98, label: { x: 470, y: 152, anchor: "middle" } },
+  { name: "City Mart", ref: "D3", note: "English · sent to a rep", state: "rep", x: 590, y: 330, at: 2.51, label: { x: 614, y: 326, anchor: "start" } },
+  { name: "Balaji Hardware", ref: "D3", note: "Hindi · calling now", state: "live", x: 590, y: 410, at: 2.75, label: { x: 614, y: 406, anchor: "start" } },
+  { name: "Shree Medicals", ref: "C4", note: "due Thursday", state: "next", x: 440, y: 490, label: { x: 440, y: 526, anchor: "middle" } },
+  { name: "Rehman Auto Parts", ref: "B4", note: "due Thursday", state: "next", x: 296, y: 490, label: { x: 296, y: 526, anchor: "middle" } },
+];
+
+const stateWords: Record<StopState, string> = {
+  done: "ordered",
+  rep: "sent to a rep",
+  live: "on a call now",
+  next: "due",
+};
+
+// The stop marker as a small standalone glyph: used in the key, the beat
+// sheet and the checklists, so every list speaks the route's language.
+function StopGlyph({ state, className }: { state: StopState; className?: string }) {
+  const ring = state === "rep" ? "var(--signal)" : "var(--ink)";
   return (
-    <a href={href ?? "/"} className={buttonVariants({ variant, className })}>
-      {children}
-    </a>
+    <svg viewBox="0 0 24 24" aria-hidden className={cn("h-5 w-5 shrink-0", className)}>
+      {state === "live" ? (
+        <circle cx="12" cy="12" r="10.5" fill="none" stroke="var(--route)" strokeWidth="1.6" />
+      ) : null}
+      <circle
+        cx="12"
+        cy="12"
+        r="6.5"
+        fill="var(--sheet)"
+        stroke={ring}
+        strokeOpacity={state === "next" ? 0.62 : 1}
+        strokeWidth="2.4"
+      />
+      {state !== "next" ? (
+        <circle cx="12" cy="12" r="3" fill={state === "rep" ? "var(--signal)" : "var(--route)"} />
+      ) : null}
+    </svg>
   );
 }
 
-// Recurring signature mark that opens each section — a short warm rule,
-// not a text kicker.
-function Motif({ dark = false }: { dark?: boolean }) {
+const LOOP = "M150 490 V300 L250 200 H470 L590 320 V410 L510 490 Z";
+const DRIVEN = "M150 490 V300 L250 200 H470 L590 320 V410";
+
+function StopMarker({ stop }: { stop: Stop }) {
+  const at = { "--at": `${stop.at ?? 0}s` } as React.CSSProperties;
+  const ring = stop.state === "rep" ? "var(--signal)" : "var(--ink)";
   return (
-    <span
-      aria-hidden
-      className={cn(
-        "mb-6 block h-[3px] w-12 rounded-full",
-        dark ? "bg-[#D8B69F]" : "bg-[#9A5C43]",
-      )}
-    />
+    <g>
+      {stop.state === "live" ? (
+        <circle
+          className="ring-open"
+          style={at}
+          cx={stop.x}
+          cy={stop.y}
+          r="18"
+          fill="none"
+          stroke="var(--route)"
+          strokeWidth="2"
+        />
+      ) : null}
+      <circle
+        cx={stop.x}
+        cy={stop.y}
+        r="10"
+        fill="var(--sheet)"
+        stroke={ring}
+        strokeOpacity={stop.state === "next" ? 0.62 : 1}
+        strokeWidth="3"
+      />
+      {stop.state !== "next" ? (
+        <circle
+          className="stop-light"
+          style={at}
+          cx={stop.x}
+          cy={stop.y}
+          r="4.6"
+          fill={stop.state === "rep" ? "var(--signal)" : "var(--route)"}
+        />
+      ) : null}
+    </g>
   );
 }
 
-function SectionIntro({
+function StopLabel({ stop }: { stop: Stop }) {
+  const at = { "--at": `${stop.at ?? 0}s` } as React.CSSProperties;
+  const quiet = stop.state === "next";
+  return (
+    <g className={quiet ? undefined : "stop-label"} style={quiet ? undefined : at}>
+      <text
+        x={stop.label.x}
+        y={stop.label.y}
+        textAnchor={stop.label.anchor}
+        className="font-sign"
+        fontSize="17"
+        fontWeight="600"
+        fill="var(--ink)"
+        fillOpacity={quiet ? 0.62 : 1}
+      >
+        {stop.name}
+        <tspan dx="6" fontWeight="500" fill="var(--ink-soft)">
+          {stop.ref}
+        </tspan>
+      </text>
+      <text
+        x={stop.label.x}
+        y={stop.label.y + 18}
+        textAnchor={stop.label.anchor}
+        className="font-text"
+        fontSize="13"
+        fill={stop.state === "rep" ? "var(--signal)" : "var(--ink-soft)"}
+        fontWeight={stop.state === "rep" ? 600 : 400}
+      >
+        {stop.note}
+      </text>
+    </g>
+  );
+}
+
+function BeatMap() {
+  const cols = ["A", "B", "C", "D", "E"];
+  const rows = ["1", "2", "3", "4"];
+  return (
+    <figure className="relative">
+      <svg
+        viewBox="0 -8 780 606"
+        role="img"
+        aria-labelledby="beat-title beat-desc"
+        className="h-auto w-full"
+      >
+        <title id="beat-title">A sample Monday beat for Sharma Distributors</title>
+        <desc id="beat-desc">
+          A loop route from the depot through seven stores. Gupta General Store, Lakshmi Stores and
+          Noor Supermarket have reordered; City Mart was handed to a sales rep; Balaji Hardware is on
+          a call now; Shree Medicals and Rehman Auto Parts are due Thursday. Synthetic data.
+        </desc>
+        <defs>
+          <clipPath id="sheet">
+            <rect x="24" y="26" width="736" height="540" />
+          </clipPath>
+        </defs>
+
+        {/* grid references: the frame of a real map sheet */}
+        {cols.map((c, i) => (
+          <text
+            key={c}
+            x={24 + 73.6 + i * 147.2}
+            y="17"
+            textAnchor="middle"
+            className="font-sign max-sm:text-[26px]"
+            fontSize="12"
+            fontWeight="600"
+            letterSpacing="0.08em"
+            fill="var(--ink-soft)"
+          >
+            {c}
+          </text>
+        ))}
+        {rows.map((r, i) => (
+          <text
+            key={r}
+            x="11"
+            y={26 + 67.5 + i * 135 + 4}
+            textAnchor="middle"
+            className="font-sign max-sm:text-[26px]"
+            fontSize="12"
+            fontWeight="600"
+            fill="var(--ink-soft)"
+          >
+            {r}
+          </text>
+        ))}
+
+        <g clipPath="url(#sheet)">
+          <rect x="24" y="26" width="736" height="540" fill="var(--sheet)" />
+          {/* faint reference grid */}
+          {cols.slice(1).map((c, i) => (
+            <line
+              key={`v${c}`}
+              x1={24 + (i + 1) * 147.2}
+              x2={24 + (i + 1) * 147.2}
+              y1="26"
+              y2="566"
+              stroke="var(--ink)"
+              strokeOpacity="0.06"
+            />
+          ))}
+          {rows.slice(1).map((r, i) => (
+            <line
+              key={`h${r}`}
+              x1="24"
+              x2="760"
+              y1={26 + (i + 1) * 135}
+              y2={26 + (i + 1) * 135}
+              stroke="var(--ink)"
+              strokeOpacity="0.06"
+            />
+          ))}
+          {/* terrain */}
+          {hills.map((h) =>
+            h.radii.map((r, i) => (
+              <path
+                key={`${h.cx}-${r}`}
+                d={contour(h.cx, h.cy, r, h.stretch, h.seed + i * 0.35)}
+                fill="none"
+                stroke="var(--ink)"
+                strokeOpacity={i === h.radii.length - 1 ? 0.17 : 0.12}
+                strokeWidth="1"
+              />
+            )),
+          )}
+          <path
+            d="M24 236 C88 226 96 150 150 120 S248 92 280 26"
+            fill="none"
+            stroke="var(--route-tint)"
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+        </g>
+        <rect
+          x="24"
+          y="26"
+          width="736"
+          height="540"
+          fill="none"
+          stroke="var(--ink)"
+          strokeOpacity="0.32"
+        />
+
+        {/* cartouche (small screens get an HTML caption instead) */}
+        <g className="max-sm:hidden">
+          <text x="44" y="62" className="font-sign" fontSize="21" fontWeight="700" fill="var(--ink)">
+            Monday beat
+          </text>
+          <text x="44" y="82" className="font-text" fontSize="12.5" fill="var(--ink-soft)">
+            Sharma Distributors · sample data
+          </text>
+        </g>
+
+        {/* margin furniture */}
+        <g className="max-sm:hidden">
+          <text x="24" y="588" className="font-text" fontSize="11.5" fill="var(--ink-soft)">
+            Schematic, not to scale
+          </text>
+          <text x="760" y="588" textAnchor="end" className="font-text" fontSize="11.5" fill="var(--ink-soft)">
+            Sample edition · synthetic data
+          </text>
+        </g>
+
+        {/* key */}
+        <g className="max-sm:hidden">
+          <rect x="612" y="452" width="136" height="104" fill="var(--sheet)" stroke="var(--ink)" strokeOpacity="0.28" />
+          <text x="624" y="472" className="font-sign" fontSize="14" fontWeight="700" fill="var(--ink)">
+            Key
+          </text>
+          {(["done", "rep", "live", "next"] as const).map((state, i) => {
+            const y = 491 + i * 18;
+            return (
+              <g key={state}>
+                {state === "live" ? (
+                  <circle cx="630" cy={y} r="8.5" fill="none" stroke="var(--route)" strokeWidth="1.4" />
+                ) : null}
+                <circle
+                  cx="630"
+                  cy={y}
+                  r="5.2"
+                  fill="var(--sheet)"
+                  stroke={state === "rep" ? "var(--signal)" : "var(--ink)"}
+                  strokeOpacity={state === "next" ? 0.62 : 1}
+                  strokeWidth="2"
+                />
+                {state !== "next" ? (
+                  <circle cx="630" cy={y} r="2.4" fill={state === "rep" ? "var(--signal)" : "var(--route)"} />
+                ) : null}
+                <text x="646" y={y + 4.2} className="font-text" fontSize="12.5" fill="var(--ink)">
+                  {stateWords[state]}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+
+        {/* route casing: a paper halo lifts the line off the terrain */}
+        <path
+          d={LOOP}
+          fill="none"
+          stroke="var(--sheet)"
+          strokeWidth="19"
+          strokeLinejoin="round"
+        />
+        {/* the planned loop, always visible */}
+        <path
+          d={LOOP}
+          fill="none"
+          stroke="var(--route-tint)"
+          strokeWidth="11"
+          strokeLinejoin="round"
+        />
+        {/* the driven part of the loop */}
+        <path
+          d={DRIVEN}
+          pathLength={1}
+          className="route-draw"
+          fill="none"
+          stroke="var(--route)"
+          strokeWidth="11"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+
+        {/* depot */}
+        <rect x="136" y="476" width="28" height="28" rx="3" fill="var(--ink)" />
+        <rect x="145" y="485" width="10" height="10" fill="var(--sheet)" />
+        <text
+          x="150"
+          y="530"
+          textAnchor="middle"
+          className="font-sign max-sm:text-[28px]"
+          fontSize="17"
+          fontWeight="700"
+          fill="var(--ink)"
+        >
+          Depot
+        </text>
+        <text
+          x="150"
+          y="548"
+          textAnchor="middle"
+          className="font-text max-sm:hidden"
+          fontSize="13"
+          fill="var(--ink-soft)"
+        >
+          live stock · A4
+        </text>
+
+        {stops.map((s) => (
+          <StopMarker key={s.name} stop={s} />
+        ))}
+        <g className="max-sm:hidden">
+          {stops.map((s) => (
+            <StopLabel key={s.name} stop={s} />
+          ))}
+        </g>
+      </svg>
+
+      {/* Small screens: the map keeps its shape, the stop notes move into a beat sheet. */}
+      <figcaption className="mt-4 text-sm text-ink-soft sm:hidden">
+        <span className="font-sign text-[1.05rem] font-bold text-ink">Monday beat</span> · Sharma
+        Distributors · sample data
+      </figcaption>
+      <ol className="mt-3 divide-y divide-ink/10 border-y border-ink/10 sm:hidden">
+        {stops.map((s) => (
+          <li key={s.name} className="flex items-center justify-between gap-4 py-2.5">
+            <span className="flex items-center gap-2.5">
+              <StopGlyph state={s.state} />
+              <span className="font-sign text-[1.05rem] font-semibold">{s.name}</span>
+              <span className="text-sm font-medium text-ink-soft">{s.ref}</span>
+            </span>
+            <span
+              className={cn(
+                "text-right text-sm",
+                s.state === "rep" ? "font-semibold text-signal" : "text-ink-soft",
+              )}
+            >
+              {s.note}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </figure>
+  );
+}
+
+/* -------------------------------------------------------------- sections */
+
+function SectionHead({
+  id,
   title,
   copy,
-  center = false,
-  dark = false,
+  night = false,
 }: {
-  title: string;
+  id: string;
+  title: React.ReactNode;
   copy?: string;
-  center?: boolean;
-  dark?: boolean;
+  night?: boolean;
 }) {
   return (
-    <div className={cn("max-w-3xl", center && "mx-auto text-center")}>
-      <span className={cn(center && "flex justify-center")}>
-        <Motif dark={dark} />
-      </span>
+    <div className="max-w-3xl">
       <h2
+        id={id}
         className={cn(
-          "text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.025em] sm:text-5xl",
-          dark ? "text-[#FBF7EF]" : "text-[#171411]",
+          "font-sign text-[clamp(2.4rem,4.6vw,4rem)] font-semibold leading-[0.96] tracking-[-0.01em] text-balance",
+          night ? "text-sheet" : "text-ink",
         )}
       >
         {title}
@@ -180,8 +513,8 @@ function SectionIntro({
       {copy ? (
         <p
           className={cn(
-            "mt-5 text-pretty text-lg leading-8",
-            dark ? "text-[#E6D8C6]/78" : "text-[#514840]/80",
+            "mt-5 max-w-[40rem] text-[1.15rem] leading-[1.65] text-pretty",
+            night ? "text-sheet/80" : "text-ink-soft",
           )}
         >
           {copy}
@@ -191,407 +524,639 @@ function SectionIntro({
   );
 }
 
-function ProductConsole() {
+function Section({
+  id,
+  children,
+  className,
+}: {
+  id: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <div className="mx-auto mt-16 max-w-6xl overflow-hidden rounded-[36px] border border-[#171411]/10 bg-[#FBF7EF] lifted-shadow">
-      <div className="grid gap-0 lg:grid-cols-[0.95fr_1.2fr_0.85fr]">
-        <div className="border-b border-[#171411]/10 p-7 lg:border-b-0 lg:border-r">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#8F513D]">
-            Call opening
-          </p>
-          <p className="mt-5 text-2xl font-semibold leading-snug tracking-[-0.01em] text-[#171411]">
-            &quot;Hi, this is the ordering line for Sharma Distributors. Ready to
-            take your reorder?&quot;
-          </p>
-          <div className="mt-8 h-px bg-[#171411]/10" />
-          <p className="mt-5 text-sm leading-6 text-[#514840]/75">
-            Preferred language: Hindi. Tone: short, friendly, quick.
-          </p>
-        </div>
-
-        <div className="border-b border-[#171411]/10 p-7 lg:border-b-0 lg:border-r">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#6C7565]">
-                Order summary
-              </p>
-              <p className="mt-2 text-2xl font-semibold tracking-[-0.01em] text-[#171411]">
-                18 cartons, one flag
-              </p>
-            </div>
-            <span className="rounded-full bg-[#E1E8D9] px-4 py-2 text-xs font-semibold text-[#56634E]">
-              Sync
-            </span>
-          </div>
-
-          <div className="mt-8 space-y-5">
-            {[
-              ["Reorder", "18 cartons across 4 SKUs"],
-              ["Upsell", "Added promo item, +2 cartons"],
-              ["Flag", "Wants price on a bulk pallet"],
-            ].map(([label, value]) => (
-              <div key={label} className="grid grid-cols-[110px_1fr] gap-4 border-t border-[#171411]/10 pt-5">
-                <span className="text-sm text-[#514840]/65">{label}</span>
-                <span className="text-sm font-semibold text-[#171411]">{value}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="bg-[#211D19] p-7 text-[#FBF7EF] lg:rounded-r-[36px]">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#E6D8C6]/60">
-            Routed to human
-          </p>
-          <p className="mt-5 text-3xl font-semibold leading-tight tracking-[-0.02em]">Sales rep</p>
-          <p className="mt-4 text-sm leading-6 text-[#E6D8C6]/75">
-            A rep gets the order, the transcript, and the bulk-pricing request.
-          </p>
-          <div className="mt-8 rounded-[24px] border border-[#FBF7EF]/12 bg-[#FBF7EF]/[0.04] p-4">
-            <p className="text-sm font-semibold">Next step</p>
-            <p className="mt-2 text-sm leading-6 text-[#E6D8C6]/75">
-              Call back with pallet pricing today.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
+    <section id={id} aria-labelledby={`${id}-title`} className={cn("border-t border-ink/12", className)}>
+      <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">{children}</div>
+    </section>
   );
 }
 
-function PersonShape({ label, index }: { label: string; index: number }) {
-  const colors = [
-    "bg-[#A8735E]",
-    "bg-[#707966]",
-    "bg-[#93624E]",
-    "bg-[#667984]",
-  ];
+/* legend symbols for the leaks */
 
+function QuietStopSymbol() {
   return (
-    <div className="relative h-36 w-36 shrink-0">
-      <div className="absolute inset-0 rounded-full border border-[#9C614A]/20" />
-      <div
-        className={cn(
-          "absolute inset-3 overflow-hidden rounded-full shadow-[0_22px_50px_rgba(28,23,19,0.18)]",
-          colors[index],
-        )}
-      >
-        <div className="absolute left-1/2 top-7 h-16 w-16 -translate-x-1/2 rounded-full bg-[#F1D2BD]/85" />
-        <div className="absolute bottom-0 left-1/2 h-20 w-24 -translate-x-1/2 rounded-t-full bg-[#E5BFA8]/85" />
-      </div>
-      <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-[#171411] px-4 py-2 text-xs font-semibold text-[#FBF7EF]">
-        {label}
-      </span>
-    </div>
+    <svg viewBox="0 0 56 40" aria-hidden className="h-10 w-14">
+      <path d="M2 20 H54" stroke="var(--route-tint)" strokeWidth="7" strokeLinecap="round" />
+      <circle cx="28" cy="20" r="9" fill="var(--paper)" stroke="var(--ink)" strokeOpacity="0.45" strokeWidth="2.5" strokeDasharray="3.5 3.5" />
+    </svg>
   );
 }
+
+function ShortRouteSymbol() {
+  return (
+    <svg viewBox="0 0 56 40" aria-hidden className="h-10 w-14">
+      <path d="M2 20 H22" stroke="var(--route)" strokeWidth="7" strokeLinecap="round" />
+      <circle cx="36" cy="20" r="6" fill="var(--paper)" stroke="var(--ink)" strokeOpacity="0.35" strokeWidth="2.5" />
+      <circle cx="50" cy="20" r="4.5" fill="var(--paper)" stroke="var(--ink)" strokeOpacity="0.25" strokeWidth="2.5" />
+    </svg>
+  );
+}
+
+function NoStockSymbol() {
+  return (
+    <svg viewBox="0 0 56 40" aria-hidden className="h-10 w-14">
+      <path d="M2 20 H54" stroke="var(--route-tint)" strokeWidth="7" strokeLinecap="round" />
+      <circle cx="28" cy="20" r="9" fill="var(--paper)" stroke="var(--signal)" strokeWidth="3" />
+      <path d="M24.5 16.5 L31.5 23.5 M31.5 16.5 L24.5 23.5" stroke="var(--signal)" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+const leaks = [
+  {
+    symbol: <QuietStopSymbol />,
+    title: "Stores go quiet between visits",
+    copy: "A shelf runs low on a busy day. By the time anyone calls, the order has gone to whoever reached the counter first.",
+  },
+  {
+    symbol: <ShortRouteSymbol />,
+    title: "The phone list never reaches the end",
+    copy: "A few telecallers can only dial so many accounts a day. The long tail of the beat waits for a call that never comes.",
+  },
+  {
+    symbol: <NoStockSymbol />,
+    title: "The caller can't see the warehouse",
+    copy: "Your system knows what is low, aging or back in stock. The person on the phone almost never does, so orders get promised that can't ship.",
+  },
+];
+
+const stations = [
+  {
+    title: "Stock and history load",
+    copy: "Your catalog, live stock levels and each store's order history feed StockLoop.",
+  },
+  {
+    title: "The call is queued",
+    copy: "When a store is due on its cycle, or an item it buys runs low, a call goes on the list.",
+  },
+  {
+    title: "The agent rings the store",
+    copy: "In the store's language: confirm the usual order line by line, check each one against stock, offer one thing worth offering.",
+  },
+  {
+    title: "Order out, exceptions to a rep",
+    copy: "Confirmed lines become an order record. Price asks, disputes and swaps to confirm go to a rep with the call attached.",
+  },
+];
+
+const transcript = [
+  {
+    who: "Agent",
+    line: "Vanakkam. This is the order line for Sharma Distributors. Same as last week: twelve boxes of Masala Tea 500g and four bags of Premium Rice?",
+  },
+  { who: "Store", line: "Yes, same as always." },
+  {
+    who: "Agent",
+    line: "The 500g tea is out until next week. I have the 1kg box in stock. Shall I send twelve of those instead?",
+  },
+  { who: "Store", line: "Okay, send the 1kg." },
+  {
+    who: "Agent",
+    line: "Brand B cooking oil is on offer this week too. Add a couple of cartons?",
+  },
+  { who: "Store", line: "Not this week." },
+  {
+    who: "Agent",
+    line: "No problem. Twelve boxes of Masala Tea 1kg and four bags of rice on your next delivery. Nandri.",
+  },
+];
+
+const ledger = [
+  {
+    today: "Stores reorder when they remember, often from whoever called first.",
+    loop: "Every store gets its call on its cycle, and reorders from you first.",
+  },
+  {
+    today: "Slow stock sits in the warehouse until it is written off.",
+    loop: "Aging and promo stock gets offered on the calls where it fits.",
+  },
+  {
+    today: "Reps spend the day dialling a routine list.",
+    loop: "Routine reorders run themselves. Reps take the calls that need judgment.",
+  },
+];
+
+const audiences = [
+  {
+    who: "Distributors",
+    gets: "Every store on the beat called on time, every line checked against live stock before it is promised, and a clean order record for each call.",
+  },
+  {
+    who: "Store owners",
+    gets: "Nothing to download and no portal to learn. The same phone call they already take, in their own language, at a time that suits the counter.",
+  },
+  {
+    who: "Brands",
+    gets: "Distributor reorders that stop leaking to competitors, and promotions that actually get mentioned at the counter instead of dying in a circular.",
+  },
+];
+
+const trades = [
+  {
+    name: "FMCG and grocery",
+    stops: ["Kirana stores", "Supermarkets", "Pan shops"],
+    copy: "Weekly reorder calls that keep fast movers on the shelf and never skip an account.",
+    line: "solid",
+  },
+  {
+    name: "Pharma and medical supply",
+    stops: ["Chemists", "Clinics", "Hospital stores"],
+    copy: "Call pharmacies on cycle, confirm what is actually available, and capture the reorder without growing tele-sales.",
+    line: "double",
+  },
+  {
+    name: "Auto and spare parts",
+    stops: ["Workshops", "Parts counters", "Fleet yards"],
+    copy: "Take parts reorders with live availability, so the counter is never promised a part that isn't on the rack.",
+    line: "dashed",
+  },
+  {
+    name: "Building materials and hardware",
+    stops: ["Hardware dealers", "Site stores", "Contractors"],
+    copy: "Ring dealers and sites before they run short, and move bulk stock before the season turns.",
+    line: "ink",
+  },
+] as const;
+
+function TradeLine({ kind }: { kind: (typeof trades)[number]["line"] }) {
+  return (
+    <svg viewBox="0 0 240 24" preserveAspectRatio="none" aria-hidden className="h-6 w-full">
+      {kind === "solid" ? (
+        <path d="M4 12 H236" stroke="var(--route)" strokeWidth="7" strokeLinecap="round" />
+      ) : null}
+      {kind === "double" ? (
+        <>
+          <path d="M4 8 H236" stroke="var(--route)" strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M4 16 H236" stroke="var(--route)" strokeWidth="3.5" strokeLinecap="round" />
+        </>
+      ) : null}
+      {kind === "dashed" ? (
+        <path d="M4 12 H236" stroke="var(--route)" strokeWidth="7" strokeDasharray="14 8" />
+      ) : null}
+      {kind === "ink" ? (
+        <path d="M4 12 H236" stroke="var(--ink)" strokeWidth="7" strokeLinecap="round" />
+      ) : null}
+    </svg>
+  );
+}
+
+const controls = [
+  "Only promises stock it can see in your system.",
+  "Speaks plainly, in the store's own language.",
+  "Never negotiates price or credit. Those go to a person.",
+  "Every call leaves a record your team can read.",
+];
+
+/* ------------------------------------------------------------------ page */
 
 export default function Home() {
   return (
-    <main className="min-h-screen overflow-x-hidden bg-[#F2ECE3] text-[#171411]">
-      <header className="fixed inset-x-0 top-4 z-50 px-4">
-        <div className="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-[#171411]/10 bg-[#FBF7EF]/85 px-3 py-3 shadow-[0_18px_50px_rgba(28,23,19,0.12)] backdrop-blur-xl">
-          <SectionLink
-            targetId="top"
-            className="flex items-center gap-3 rounded-full px-2"
-          >
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-[#171411] text-sm font-semibold text-[#FBF7EF]">
-              SL
-            </span>
-            <span className="font-semibold tracking-[-0.01em]">StockLoop</span>
-          </SectionLink>
+    <div className="font-text bg-paper text-ink">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-sheet"
+      >
+        Skip to content
+      </a>
 
-          <nav aria-label="Primary navigation" className="hidden items-center gap-7 text-sm text-[#514840]/80 lg:flex">
-            {navLinks.map((link) => (
-              <SectionLink
-                key={link.targetId}
-                targetId={link.targetId}
-                className="transition-colors hover:text-[#171411]"
+      <header className="sticky top-0 z-40 border-b border-ink/12 bg-paper">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
+          <a href="#top" className="flex items-center gap-2.5" aria-label="StockLoop, back to top">
+            <LoopMark className="h-8 w-8" />
+            <span className="font-sign text-[1.6rem] font-bold leading-none tracking-[-0.01em]">
+              StockLoop
+            </span>
+          </a>
+          <nav aria-label="Sections" className="hidden items-center gap-7 lg:flex">
+            {navLinks.map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                className="text-[0.98rem] font-medium text-ink-soft transition-colors hover:text-route"
               >
-                {link.label}
-              </SectionLink>
+                {l.label}
+              </a>
             ))}
           </nav>
-
-          <div className="hidden lg:block">
-            <ButtonLink targetId="contact">Book a demo</ButtonLink>
-          </div>
-
-          <details className="relative lg:hidden">
-            <summary className="grid h-11 w-11 cursor-pointer list-none place-items-center rounded-full border border-[#171411]/10 bg-[#F2ECE3]">
-              <span className="sr-only">Open menu</span>
-              <span className="h-0.5 w-4 rounded-full bg-[#171411] shadow-[0_6px_0_#171411]" />
-            </summary>
-            <div className="absolute right-0 top-14 w-56 rounded-[26px] border border-[#171411]/10 bg-[#FBF7EF] p-3 shadow-[0_22px_60px_rgba(28,23,19,0.16)]">
-              {navLinks.map((link) => (
-                <SectionLink
-                  key={link.targetId}
-                  targetId={link.targetId}
-                  className="block w-full rounded-full px-4 py-3 text-left text-sm text-[#514840] hover:bg-[#F2ECE3]"
-                >
-                  {link.label}
-                </SectionLink>
-              ))}
-              <ButtonLink targetId="contact" className="mt-2 w-full">
-                Book a demo
-              </ButtonLink>
-            </div>
-          </details>
+          <a href="/console" className={cn(button.base, button.primary, "min-h-10 px-4 text-[1.02rem]")}>
+            Try the demo
+          </a>
         </div>
       </header>
 
-      <section id="top" className="relative isolate overflow-hidden px-4 pb-24 pt-36 grain-overlay">
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#F2ECE3_0%,#E8DED3_100%)]" />
-        <div className="absolute inset-0 -z-10 hero-glow" />
-        <div className="absolute left-1/2 top-24 -z-10 h-[580px] w-[580px] -translate-x-1/2 rounded-full border border-[#9C614A]/14 animate-drift" />
-        <div className="absolute left-1/2 top-40 -z-10 h-[420px] w-[420px] -translate-x-1/2 rounded-full border border-[#9C614A]/16" />
-
-        <div className="mx-auto max-w-6xl text-center">
-          <h1 className="animate-rise-in mx-auto max-w-5xl text-balance text-6xl font-semibold leading-[0.95] tracking-[-0.035em] sm:text-7xl lg:text-[7.5rem]">
-            The Reorder Gap
-          </h1>
-          <p className="stagger-2 mx-auto mt-7 max-w-2xl text-pretty text-xl leading-8 text-[#514840]/85">
-            StockLoop runs your reorder phone lines with an AI voice agent. It calls stores on their cycle, knows what is low, takes the order, and syncs it straight into your system.
-          </p>
-          <div className="stagger-3 mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <ButtonLink targetId="how" className="w-full max-w-xs sm:w-auto">
-              See how it works
-            </ButtonLink>
-            <ButtonLink targetId="use-cases" variant="secondary" className="w-full max-w-xs sm:w-auto">
-              Explore use cases
-            </ButtonLink>
-          </div>
-          <p className="stagger-3 mt-6">
-            <a
-              href="/console"
-              className="text-sm font-semibold text-[#8F513D] underline decoration-[#8F513D]/30 underline-offset-[6px] transition-colors hover:text-[#171411] hover:decoration-[#171411]/40"
-            >
-              Try the live sales-desk console →
-            </a>
-          </p>
-        </div>
-
-        <div className="stagger-4">
-          <ProductConsole />
-        </div>
-      </section>
-
-      <section id="product" className="border-y border-[#171411]/10 bg-[#FBF7EF] px-4 py-28">
-        <div className="mx-auto grid max-w-6xl gap-16 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <SectionIntro
-            title="Your reorders still live on the phone."
-            copy="Stores run low, reps run out of hours, and your stock data never makes it onto the call. The Reorder Gap is where easy sales quietly go to a competitor."
-          />
-
-          <div className="space-y-5">
-            {gapPoints.map((item, index) => (
-              <article
-                key={item.title}
-                className={cn(
-                  "rounded-[28px] border p-7 transition-transform duration-300 hover:-translate-y-1",
-                  index === 1
-                    ? "border-[#171411]/10 bg-[#211D19] text-[#FBF7EF] shadow-[0_24px_60px_rgba(28,23,19,0.16)]"
-                    : "border-[#171411]/10 bg-[#F2ECE3] lifted-shadow",
-                )}
+      <main id="main">
+        {/* ----------------------------------------------------------- hero */}
+        <section id="top" aria-labelledby="hero-title">
+          <div className="mx-auto grid max-w-7xl gap-12 px-5 pb-20 pt-14 sm:px-8 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:items-center lg:gap-12 lg:pb-28 lg:pt-16">
+            <div>
+              <h1
+                id="hero-title"
+                className="font-sign text-[clamp(3.2rem,7vw,5.6rem)] font-semibold leading-[0.92] tracking-[-0.015em] text-balance"
               >
-                <span
-                  aria-hidden
-                  className={cn(
-                    "mb-5 block h-[3px] w-9 rounded-full",
-                    index === 1 ? "bg-[#D8B69F]" : "bg-[#9A5C43]/60",
-                  )}
-                />
-                <h3 className="text-2xl font-semibold tracking-[-0.015em]">{item.title}</h3>
-                <p className={cn("mt-3 text-pretty leading-7", index === 1 ? "text-[#E6D8C6]/78" : "text-[#514840]/78")}>
-                  {item.copy}
-                </p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="how" className="px-4 py-28">
-        <div className="mx-auto max-w-6xl">
-          <SectionIntro
-            title="A clear path from stock signal to synced order."
-            copy="Simple enough for a busy sales desk, and quick enough that stores actually stay on the line."
-            center
-          />
-
-          <div className="mt-16 grid gap-4 lg:grid-cols-4">
-            {workflow.map((item, index) => (
-              <article
-                key={item.step}
-                className="group relative rounded-[28px] border border-[#171411]/10 bg-[#FBF7EF] p-7 lifted-shadow transition-transform duration-300 hover:-translate-y-1"
-              >
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-[#211D19] text-sm font-semibold text-[#FBF7EF]">
-                  {item.step}
-                </span>
-                {index < workflow.length - 1 ? (
-                  <span aria-hidden className="absolute right-6 top-11 hidden text-[#9A5C43]/40 lg:block">
-                    →
-                  </span>
-                ) : null}
-                <h3 className="mt-8 text-xl font-semibold tracking-[-0.015em]">{item.title}</h3>
-                <p className="mt-3 text-pretty leading-7 text-[#514840]/76">{item.copy}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-[#E8DED3] px-4 py-28">
-        <div className="mx-auto grid max-w-6xl gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-          <div>
-            <SectionIntro
-              title="It calls, takes the order, checks stock, and routes."
-              copy="The agent is not your sales team. It handles the routine reorder calls so your reps spend their time where deals are actually made."
-            />
-            <div className="mt-8 flex flex-wrap gap-3">
-              {actions.map((action) => (
-                <span key={action} className="rounded-full border border-[#171411]/10 bg-[#FBF7EF] px-5 py-3 text-sm font-semibold text-[#514840]">
-                  {action}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="overflow-hidden rounded-[28px] border border-[#171411]/10 bg-[#FBF7EF] lifted-shadow">
-            <div className="grid grid-cols-2 border-b border-[#171411]/10 text-sm font-semibold">
-              <div className="border-r border-[#171411]/10 px-6 py-5 text-[#6E635A]">Without StockLoop</div>
-              <div className="bg-[#FBEFE6] px-6 py-5 text-[#8F513D]">With StockLoop</div>
-            </div>
-            {comparison.map((row) => (
-              <div key={row.without} className="grid grid-cols-2 border-b border-[#171411]/10 last:border-b-0">
-                <p className="border-r border-[#171411]/10 px-6 py-6 text-pretty leading-7 text-[#514840]/60">{row.without}</p>
-                <p className="bg-[#FBEFE6]/60 px-6 py-6 text-pretty font-medium leading-7 text-[#171411]">{row.with}</p>
+                Don&rsquo;t digitize the store. <span className="text-route">Digitize the call.</span>
+              </h1>
+              <p className="mt-7 max-w-[33rem] text-[1.2rem] leading-[1.6] text-ink-soft text-pretty">
+                StockLoop is an AI voice agent for distributors. It phones every store on your beat in
+                the store&rsquo;s own language, confirms the usual order against live stock, and hands
+                your reps only the calls that need a human.
+              </p>
+              <div className="mt-9 flex flex-wrap gap-3">
+                <a href="/console" className={cn(button.base, button.primary)}>
+                  Try the demo <Arrow />
+                </a>
+                <a href={CONTACT} className={cn(button.base, button.secondary)}>
+                  Talk to us
+                </a>
               </div>
-            ))}
+              <p className="mt-8 max-w-[30rem] text-[0.98rem] leading-relaxed text-ink-soft">
+                Nothing for the store to install. The demo already takes orders in Hindi, Tamil,
+                English and Arabic.
+              </p>
+            </div>
+            <DriveWhenSeen>
+              <BeatMap />
+            </DriveWhenSeen>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="use-cases" className="px-4 py-28">
-        <div className="mx-auto max-w-6xl">
-          <SectionIntro
-            title="Built for businesses that live and die by the reorder."
-            copy="Different products, same truth: the order goes to whoever reaches the store first."
-          />
-
-          <div className="mt-16 grid gap-6 md:grid-cols-2">
-            {useCases.map((item, index) => (
-              <article
-                key={item.title}
-                className="rounded-[32px] border border-[#171411]/10 bg-[#FBF7EF] p-7 lifted-shadow transition-transform duration-300 hover:-translate-y-1"
-              >
-                <div className="grid gap-7 sm:grid-cols-[150px_1fr] sm:items-center">
-                  <PersonShape label={item.label} index={index} />
+        {/* ------------------------------------------------------------ gap */}
+        <Section id="gap">
+          <div className="grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+            <SectionHead
+              id="gap-title"
+              title="Your reorders already run on the phone. That's where they leak."
+              copy="Most general-trade stores still order by calling the distributor, or by waiting to be called. The beat only holds if every stop gets its call, and the person calling knows what is really in the warehouse."
+            />
+            <dl className="divide-y divide-ink/12 border-y border-ink/12">
+              {leaks.map((l) => (
+                <div key={l.title} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-6 py-8">
+                  <div className="pt-1">{l.symbol}</div>
                   <div>
-                    <h3 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">{item.title}</h3>
-                    <p className="mt-4 text-pretty leading-7 text-[#514840]/76">{item.copy}</p>
+                    <dt className="font-sign text-[1.7rem] font-semibold leading-tight">{l.title}</dt>
+                    <dd className="mt-2 max-w-[38rem] text-[1.05rem] leading-[1.65] text-ink-soft">
+                      {l.copy}
+                    </dd>
                   </div>
                 </div>
-              </article>
-            ))}
+              ))}
+            </dl>
           </div>
-        </div>
-      </section>
+        </Section>
 
-      <section id="trust" className="bg-[#211D19] px-4 py-28 text-[#FBF7EF]">
-        <div className="mx-auto grid max-w-6xl gap-14 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
-          <SectionIntro
-            title="AI should make ordering faster, not messier."
-            copy="The agent only confirms what is actually in stock, speaks plainly in the store's language, and hands off to a rep the moment a call needs human judgment."
-            dark
+        {/* ------------------------------------------------------------ how */}
+        <Section id="how" className="bg-sheet">
+          <SectionHead
+            id="how-title"
+            title="One call, four stations."
+            copy="Every reorder runs the same line, so every store gets the same care and every order lands in the same shape."
           />
-          <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
-            {controls.map((item) => (
-              <div key={item} className="flex items-start gap-4 rounded-[24px] border border-[#FBF7EF]/10 bg-[#2C2722] p-6">
-                <span aria-hidden className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[#D8B69F]" />
-                <p className="text-pretty leading-7 text-[#E6D8C6]/82">{item}</p>
+          <ol className="mt-16 grid gap-12 md:grid-cols-4 md:gap-8">
+            {stations.map((s, i) => {
+              const last = i === stations.length - 1;
+              return (
+                <li key={s.title} className="relative pl-14 md:pl-0 md:pt-16">
+                  {!last ? (
+                    <span
+                      aria-hidden
+                      className="absolute left-[10px] top-6 h-[calc(100%+3rem)] w-[7px] bg-route md:left-6 md:top-[10px] md:h-[7px] md:w-[calc(100%+2rem)]"
+                    />
+                  ) : null}
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "absolute left-0 top-0 h-7 w-7 border-[3px] border-ink",
+                      last ? "rounded-[4px] bg-ink" : "rounded-full bg-sheet",
+                    )}
+                  />
+                  <h3 className="font-sign text-[1.6rem] font-semibold leading-tight">{s.title}</h3>
+                  <p className="mt-3 text-[1.02rem] leading-[1.65] text-ink-soft">{s.copy}</p>
+                </li>
+              );
+            })}
+          </ol>
+        </Section>
+
+        {/* ----------------------------------------------------------- call */}
+        <Section id="call">
+          <SectionHead
+            id="call-title"
+            title="Listen in on one stop."
+            copy="Lakshmi Stores orders tea and rice every week. This week the 500g tea is out. Here is how the agent handles it, and what lands on your desk afterwards."
+          />
+          <div className="mt-14 grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+            <div>
+              <ol className="divide-y divide-ink/10 border-y border-ink/12">
+                {transcript.map((t, i) => (
+                  <li key={i} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-5 py-4">
+                    <span
+                      className={cn(
+                        "pt-0.5 font-sign text-[1.05rem] font-semibold",
+                        t.who === "Agent" ? "text-route" : "text-ink",
+                      )}
+                    >
+                      {t.who}
+                    </span>
+                    <p
+                      className={cn(
+                        "text-[1.08rem] leading-[1.6]",
+                        t.who === "Agent" ? "text-ink" : "text-ink-soft",
+                      )}
+                    >
+                      {t.line}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-4 text-sm leading-relaxed text-ink-soft">
+                Sample call with synthetic data, translated from Tamil. It is the same scenario the
+                demo console runs.
+              </p>
+            </div>
+
+            <aside
+              aria-label="The order record this call produces"
+              className="self-start bg-sheet px-6 pt-5 sheet-shadow sm:px-8"
+            >
+              <p className="flex justify-between gap-4 text-[0.82rem] font-medium text-ink-soft tabular">
+                <span>No. SL-0412</span>
+                <span>Mon 10:42 · sample</span>
+              </p>
+              <div className="mt-3 flex items-baseline justify-between gap-4 border-b-2 border-ink pb-3">
+                <h3 className="font-sign text-[1.7rem] font-bold leading-none">Order record</h3>
+                <span className="font-sign text-[1.05rem] font-semibold text-ink-soft">Monday beat · B2</span>
+              </div>
+              <dl className="mt-4 grid grid-cols-[6.5rem_minmax(0,1fr)] gap-y-1.5 text-[0.95rem]">
+                <dt className="text-ink-soft">Store</dt>
+                <dd className="font-medium">Lakshmi Stores · Gandhi Market</dd>
+                <dt className="text-ink-soft">Call</dt>
+                <dd>Weekly cycle · Tamil</dd>
+              </dl>
+              <table className="mt-6 w-full text-left text-[0.98rem] tabular">
+                <caption className="sr-only">Usual order compared with this week&rsquo;s order</caption>
+                <thead>
+                  <tr className="border-b border-ink/15 font-sign text-[1rem] font-semibold text-ink-soft">
+                    <th scope="col" className="pb-2 font-semibold">Item</th>
+                    <th scope="col" className="pb-2 pl-4 text-right font-semibold">Usual</th>
+                    <th scope="col" className="pb-2 pl-4 text-right font-semibold">This week</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-ink/10">
+                  <tr>
+                    <th scope="row" className="py-3 font-normal text-ink-soft line-through decoration-ink/40">
+                      Masala Tea 500g
+                    </th>
+                    <td className="py-3 pl-4 text-right text-ink-soft">12 box</td>
+                    <td className="py-3 pl-4 text-right text-ink-soft">out</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" className="py-3 font-medium">
+                      Masala Tea 1kg
+                      <span className="ml-2 inline-block rounded-[3px] bg-route px-1.5 py-0.5 align-[2px] font-sign text-[0.8rem] font-semibold tracking-[0.02em] text-sheet">
+                        swapped in
+                      </span>
+                    </th>
+                    <td className="py-3 pl-4 text-right text-ink-soft">&ndash;</td>
+                    <td className="py-3 pl-4 text-right font-semibold">12 box</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" className="py-3 font-medium">Premium Rice 25kg</th>
+                    <td className="py-3 pl-4 text-right text-ink-soft">4 bag</td>
+                    <td className="py-3 pl-4 text-right font-semibold">4 bag</td>
+                  </tr>
+                </tbody>
+              </table>
+              <ul className="mt-6 space-y-2 border-t border-ink/15 pt-4 text-[0.95rem] leading-snug">
+                <li className="flex gap-2.5">
+                  <StopGlyph state="done" />
+                  Every line checked against live stock before it was promised
+                </li>
+                <li className="flex gap-2.5">
+                  <StopGlyph state="done" />
+                  Oil offer made, declined, noted for next time
+                </li>
+                <li className="flex gap-2.5">
+                  <StopGlyph state="done" />
+                  Swap flagged for the rep to confirm on delivery
+                </li>
+              </ul>
+              <div aria-hidden className="-mx-6 mt-6 border-t-2 border-dashed border-ink/25 sm:-mx-8" />
+              <p className="py-3 text-center text-[0.8rem] text-ink-soft">Ready for your order system</p>
+            </aside>
+          </div>
+        </Section>
+
+        {/* -------------------------------------------------------- changes */}
+        <Section id="changes" className="bg-sheet">
+          <SectionHead
+            id="changes-title"
+            title="What changes when the beat runs on the loop."
+          />
+          <div className="mt-12 overflow-hidden border-y border-ink/15">
+            <div className="hidden grid-cols-2 gap-10 border-b border-ink/15 py-3 font-sign text-[1.05rem] font-semibold md:grid">
+              <span className="text-ink-soft">Today</span>
+              <span className="text-route">On the loop</span>
+            </div>
+            {ledger.map((row) => (
+              <div
+                key={row.today}
+                className="grid gap-2 border-b border-ink/10 py-6 last:border-b-0 md:grid-cols-2 md:gap-10"
+              >
+                <p className="text-[1.05rem] leading-[1.6] text-ink-soft">
+                  <span className="font-sign font-semibold md:hidden">Today: </span>
+                  {row.today}
+                </p>
+                <p className="text-[1.15rem] font-medium leading-[1.55] text-ink">
+                  <span className="font-sign font-semibold text-route md:hidden">On the loop: </span>
+                  {row.loop}
+                </p>
               </div>
             ))}
           </div>
-        </div>
-      </section>
 
-      <section className="bg-[#FBF7EF] px-4 py-28">
-        <div className="mx-auto grid max-w-6xl gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <SectionIntro
-            title="A call that gets to the order fast."
-            copy="It opens friendly, confirms the usual, nudges what is low or on offer, and lets the store add or cut in seconds."
-          />
-
-          <div className="rounded-[32px] border border-[#171411]/10 bg-[#F2ECE3] p-6 lifted-shadow sm:p-7">
-            <p className="rounded-[26px] bg-[#211D19] p-6 text-xl leading-8 tracking-[-0.01em] text-[#FBF7EF]">
-              &quot;Hello, this is the ordering line for Sharma Distributors. Quick reorder check, is now a good time?&quot;
-            </p>
-            <div className="mt-5 space-y-3">
-              {scriptQuestions.map((question) => (
-                <p key={question} className="rounded-[22px] border border-[#171411]/10 bg-[#FBF7EF] px-5 py-4 text-pretty leading-7 text-[#514840]">
-                  {question}
-                </p>
+          <h3 className="mt-24 max-w-3xl font-sign text-[clamp(1.9rem,3.2vw,2.6rem)] font-semibold leading-tight text-balance">
+            Built for the distributor. Easy on the store. Good for the brand.
+          </h3>
+          <dl className="mt-10">
+            <div className="grid gap-4 border-t-[3px] border-ink pt-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-12">
+              <dt className="font-sign text-[clamp(1.9rem,3vw,2.4rem)] font-semibold leading-tight">
+                For distributors
+              </dt>
+              <dd className="text-[1.2rem] leading-[1.6] text-ink">
+                {audiences[0].gets}{" "}
+                <span className="text-ink-soft">
+                  Your beat stops depending on who remembered to call whom, and your reps get their day
+                  back for the accounts that need a person.
+                </span>
+              </dd>
+            </div>
+            <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-12">
+              {audiences.slice(1).map((a) => (
+                <div key={a.who} className="border-t border-ink/25 pt-5">
+                  <dt className="font-sign text-[1.5rem] font-semibold">For {a.who.toLowerCase()}</dt>
+                  <dd className="mt-2 max-w-[36rem] text-[1.02rem] leading-[1.65] text-ink-soft">{a.gets}</dd>
+                </div>
               ))}
             </div>
-          </div>
-        </div>
-      </section>
+          </dl>
+        </Section>
 
-      <section id="contact" className="px-4 py-28">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[40px] bg-[#A8735E] px-7 py-14 shadow-[0_26px_70px_rgba(79,50,40,0.22)] sm:px-14">
-          <div className="absolute -right-16 -top-16 -z-0 h-64 w-64 rounded-full bg-[#C08A6F]/40 blur-2xl" />
-          <div className="relative grid gap-10 lg:grid-cols-[1fr_auto] lg:items-center">
-            <div>
-              <Motif />
-              <h2 className="max-w-3xl text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-[#171411] sm:text-6xl">
-                Turn missed reorders into captured orders.
-              </h2>
-              <p className="mt-5 max-w-2xl text-pretty text-lg leading-8 text-[#2E231D]/80">
-                Reach every account on time, move the right stock, and free your reps for the deals that matter.
-              </p>
-            </div>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <ButtonLink href="mailto:hello@stockloop.ai">Book a demo</ButtonLink>
-              <ButtonLink targetId="product" variant="secondary">
-                View product story
-              </ButtonLink>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <footer className="bg-[#171411] px-4 py-16 text-[#FBF7EF]">
-        <div className="mx-auto max-w-6xl">
-          <p className="max-w-3xl text-balance text-4xl font-semibold leading-[1.1] tracking-[-0.025em] sm:text-5xl">
-            Good distributors deliver. Great ones never miss a reorder.
-          </p>
-          <div className="mt-12 grid gap-10 border-t border-[#FBF7EF]/10 pt-10 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-[#E6D8C6]/50">StockLoop</p>
-              <p className="mt-4 leading-7 text-[#E6D8C6]/70">
-                Agentic reorder calls for distributors, wholesalers, and manufacturers.
-              </p>
-            </div>
-            {[
-              ["Product", "Product", "How it works", "Use cases"],
-              ["Control", "Rep hand-off", "Sample call", "Book a demo"],
-              ["Contact", "hello@stockloop.ai", "Available for pilots", "Portfolio concept"],
-            ].map(([heading, first, second, third]) => (
-              <div key={heading}>
-                <p className="text-sm font-semibold uppercase tracking-wide text-[#E6D8C6]/50">{heading}</p>
-                <div className="mt-4 flex flex-col gap-3 text-[#E6D8C6]/74">
-                  <span>{first}</span>
-                  <span>{second}</span>
-                  <span>{third}</span>
+        {/* --------------------------------------------------------- trades */}
+        <Section id="trades">
+          <SectionHead
+            id="trades-title"
+            title="Any trade that ships by the carton."
+            copy="If your stores reorder the same lines on a cycle, and someone has to ring them to make it happen, the beat fits."
+          />
+          <ul className="mt-14 divide-y divide-ink/12 border-y border-ink/12">
+            {trades.map((t) => (
+              <li
+                key={t.name}
+                className="grid gap-4 py-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,3fr)_minmax(0,5fr)] lg:items-center lg:gap-10"
+              >
+                <h3 className="font-sign text-[1.75rem] font-semibold leading-tight">{t.name}</h3>
+                <div>
+                  <TradeLine kind={t.line} />
+                  <p className="mt-2 flex flex-wrap gap-x-4 text-sm font-medium text-ink-soft">
+                    {t.stops.map((s) => (
+                      <span key={s}>{s}</span>
+                    ))}
+                  </p>
                 </div>
-              </div>
+                <p className="text-[1.02rem] leading-[1.65] text-ink-soft">{t.copy}</p>
+              </li>
             ))}
+          </ul>
+        </Section>
+
+        {/* -------------------------------------------------------- control */}
+        <Section id="control" className="bg-sheet">
+          <div className="grid gap-14 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-20">
+            <div>
+              <SectionHead
+                id="control-title"
+                title="The agent takes orders. People keep judgment."
+                copy="StockLoop is built to make ordering faster, not messier. Anything that needs a decision about money, credit or a relationship stops at a rep, with the whole call attached."
+              />
+              <ul className="mt-10 space-y-4">
+                {controls.map((c) => (
+                  <li key={c} className="flex gap-3 text-[1.08rem] leading-snug">
+                    <StopGlyph state="done" className="mt-px h-6 w-6" />
+                    {c}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <aside
+              aria-label="A call handed to a rep"
+              className="self-start bg-paper px-6 pt-5 sheet-shadow sm:px-8"
+            >
+              <p className="flex justify-between gap-4 text-[0.82rem] font-medium text-ink-soft tabular">
+                <span>No. SL-0415</span>
+                <span>Mon 11:06 · sample</span>
+              </p>
+              <div className="mt-3 flex items-center gap-3 border-b-2 border-signal pb-3">
+                <StopGlyph state="rep" className="h-7 w-7" />
+                <h3 className="font-sign text-[1.6rem] font-bold leading-none">Handed to a rep</h3>
+              </div>
+              <dl className="mt-5 space-y-4 text-[1rem] leading-[1.55]">
+                <div>
+                  <dt className="font-sign text-[1.02rem] font-semibold text-ink-soft">Stop</dt>
+                  <dd>City Mart · Mall Road · Monday beat · D3 · English</dd>
+                </div>
+                <div>
+                  <dt className="font-sign text-[1.02rem] font-semibold text-ink-soft">What the store asked</dt>
+                  <dd>&ldquo;What&rsquo;s your best price on a full pallet of the detergent?&rdquo;</dd>
+                </div>
+                <div>
+                  <dt className="font-sign text-[1.02rem] font-semibold text-ink-soft">What the agent did</dt>
+                  <dd>
+                    Took the usual order, quoted no price, and told the store a rep would call back on
+                    the pallet.
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-sign text-[1.02rem] font-semibold text-signal">Your rep&rsquo;s next step</dt>
+                  <dd className="font-medium">Call City Mart back with a pallet price. The usual order is already placed.</dd>
+                </div>
+              </dl>
+              <div aria-hidden className="-mx-6 mt-6 border-t-2 border-dashed border-ink/25 sm:-mx-8" />
+              <p className="py-3 text-center text-[0.8rem] text-ink-soft">
+                Sample hand-off with synthetic data, from the demo console
+              </p>
+            </aside>
           </div>
-          <p className="mt-10 text-sm text-[#E6D8C6]/48">
-            &copy; 2026 StockLoop. All rights reserved.
-          </p>
+        </Section>
+
+        {/* ------------------------------------------------------------ cta */}
+        <section id="contact" aria-labelledby="contact-title" className="on-night bg-ink text-sheet">
+          <div className="mx-auto grid max-w-7xl gap-12 px-5 py-24 sm:px-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:py-32">
+            <div>
+              <h2
+                id="contact-title"
+                className="font-sign text-[clamp(2.8rem,6vw,5.2rem)] font-semibold leading-[0.92] tracking-[-0.015em] text-balance"
+              >
+                Put one route on the loop. <span className="text-route-night">Keep the rest of the beat as it is.</span>
+              </h2>
+              <p className="mt-6 max-w-[36rem] text-[1.15rem] leading-[1.65] text-sheet/80">
+                Tell us how many stores you serve, which languages they speak, and what you carry.
+                We&rsquo;ll walk you through the agent on a beat that looks like yours.
+              </p>
+            </div>
+            <div>
+              {/* the loop runs off the sheet and stops at the visitor's store */}
+              <div className="flex items-center">
+                <svg viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden className="h-10 min-w-0 flex-1">
+                  <path d="M0 20 H200" stroke="var(--route-night)" strokeWidth="9" />
+                </svg>
+                <svg viewBox="0 0 40 40" aria-hidden className="-ml-1 h-10 w-10 shrink-0">
+                  <circle cx="20" cy="20" r="12" fill="var(--ink)" stroke="var(--sheet)" strokeWidth="3.5" />
+                </svg>
+                <span className="ml-3 font-sign text-[1.15rem] font-semibold text-sheet">Your first store</span>
+              </div>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <a
+                  href={CONTACT}
+                  className={cn(button.base, button.nightPrimary, "min-h-14 px-7 text-[1.25rem]")}
+                >
+                  Email hello@stockloop.ai <Arrow />
+                </a>
+                <a href="/console" className={cn(button.base, button.nightSecondary, "min-h-14 px-7 text-[1.25rem]")}>
+                  Try the demo
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="on-night bg-ink text-sheet">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 border-t border-sheet/15 px-5 py-10 sm:px-8 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center gap-2.5">
+            <svg viewBox="0 0 32 32" aria-hidden className="h-7 w-7">
+              <path d="M7 25 V13 L13 7 H25 V19 L19 25 Z" fill="none" stroke="var(--route-night)" strokeWidth="3.4" strokeLinejoin="round" />
+              <rect x="3" y="21" width="8" height="8" rx="1.5" fill="var(--sheet)" />
+              <circle cx="25" cy="13" r="3.2" fill="var(--ink)" stroke="var(--sheet)" strokeWidth="2.2" />
+            </svg>
+            <span className="font-sign text-[1.35rem] font-bold">StockLoop</span>
+            <span className="ml-3 text-sm text-sheet/70">Good distributors deliver. Great ones never miss a reorder.</span>
+          </div>
+          <nav aria-label="Footer" className="flex flex-wrap gap-6 text-sm text-sheet/75">
+            <a href="#how" className="hover:text-route-night">How it works</a>
+            <a href="/console" className="hover:text-route-night">Demo console</a>
+            <a href={CONTACT} className="hover:text-route-night">Contact</a>
+          </nav>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }
