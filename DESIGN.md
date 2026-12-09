@@ -43,10 +43,12 @@ elevation:
   flat: "default; structure comes from hairlines, not shadow"
   sheet-shadow: "0 1px 0 rgba(15,23,32,.06), 0 18px 40px -18px rgba(15,23,32,.28); docket records only"
 motion:
-  route-draw: "2.4s linear, 0.35s delay, pathLength-normalized dash"
-  stop-light: "0.55s cubic-bezier(0.16, 1, 0.3, 1), delayed per stop via --at"
-  label-up: "0.5s same curve, 0.38 -> 1 opacity"
-  ring-open: "0.7s same curve, live stop only"
+  route-drive: "3.8s from 0.4s delay; eased travel cubic-bezier(0.45, 0, 0.2, 1) between stops, 0.3s dwell on each call; pathLength-normalized dash"
+  call-head: "same keyframes as route-drive via offset-path on the driven path; fades in at 3%, out at 97-100%"
+  arrive-ripple: "0.9s cubic-bezier(0.16, 1, 0.3, 1), scale 1 -> 2.7, 0.8 -> 0 opacity, at each stop's --at"
+  stop-light: "0.5s cubic-bezier(0.16, 1, 0.3, 1), scale 0.25 -> 1, no overshoot, --at + 0.12s"
+  stop-note: "0.6s same curve, 0.3 -> 1 opacity and 4px rise, --at + 0.15s"
+  live-ripple: "2.8s infinite, two rings 1.4s apart, live stop only"
   hover: "transition-colors 200ms"
 ---
 
@@ -56,7 +58,7 @@ motion:
 
 The page is a salesman's beat plan. A loop route runs from the depot through every store on the beat; each store is a stop, its state is printed on the marker, and the weekly reorder call is the loop itself. Everything else on the page borrows the map's furniture: legend rows, a key, grid references, neatline, contour terrain, docket slips for the records a call produces.
 
-The world is cartographic and operational, not decorative. Type is highway signage (Barlow Condensed) over a sturdy grotesque (Barlow). Colour is four inks and nothing else. There is exactly one authored motion moment: the route is driven.
+The world is cartographic and operational, not decorative. Type is highway signage (Barlow Condensed) over a sturdy grotesque (Barlow). Colour is four inks and nothing else. There is exactly one authored motion moment: a call travels the beat.
 
 ## Colors
 
@@ -150,10 +152,10 @@ The CTA band ends the loop off the sheet: a 9px route-night line running into an
 
 ## Motion
 
-One authored moment: **the beat is driven.** The driven path is normalised to `pathLength=1` and its dash offset runs 1 to 0 over 2.4s linear after 0.35s. Each serviced stop's dot pops (scale 0 to 1.25 to 1) and its label rises from 0.38 opacity exactly when the line reaches it, timed by a per-stop `--at` delay; the live stop's ring opens last. The planned loop is always visible beneath, so the map never starts empty.
+One authored moment: **a call travels the beat.** A cobalt call head rides the driven path (CSS `offset-path`) and the route fills behind it (`pathLength=1` dash offset, same keyframes). It eases between stores and dwells 0.3s on each one while the store is "on the phone": a connect ripple (cobalt, or signal red for a hand-off) expands from the marker, the stop dot settles in without overshoot, and the outcome note rises from 0.3 opacity. Store names stay fully visible throughout. The run ends on the store being called now, where the head fades out and two slow ripples keep pulsing: the only looping motion on the page, and it means "live". Arrivals are at 0.45 / 1.45 / 2.30 / 3.15 / 3.80s into the run; each stop's `at` in page.tsx must match. The planned loop is always visible beneath, so the map never starts empty.
 
-- At `lg` and up the draw plays on load. Below `lg` the map is under the fold, so the animations are **paused by default** and `DriveWhenSeen` sets `data-run` when 40% of the map is in view. A `<noscript>` style lets the draw play without JS.
-- `prefers-reduced-motion: reduce` shows the final state: full route, all dots, full labels, no animation.
+- At `lg` and up the draw plays on load. Below `lg` the map is under the fold, so the animations are **paused by default** and `DriveWhenSeen` sets `data-run` when 40% of the map is in view. A `<noscript>` style lets the run play without JS.
+- `prefers-reduced-motion: reduce` shows the final state: full route, all dots, full notes; the call head and all ripples are hidden.
 - All other motion is colour transitions at 200ms. No scroll reveals, no parallax, no hover lifts.
 
 ## Browser surfaces
@@ -168,7 +170,7 @@ Selection is route at 20% (route-night at 32% on night). Focus is a 2px route ou
 - Don't add a fifth ink, a gradient, or a coloured section ground other than paper, sheet and the single ink night band.
 - Don't use signal for anything that is not a break in the loop.
 - Don't put cards, radii or shadows on lists; rule them. Shadow is for docket slips.
-- Don't add a second motion moment. The route draw is the page's only animation.
+- Don't add a second motion moment. The travelling call (and the live pulse it ends on) is the page's only animation.
 
 ## Known drift (not part of this system)
 

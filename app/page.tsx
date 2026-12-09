@@ -111,13 +111,15 @@ type Stop = {
   label: { x: number; y: number; anchor: "start" | "middle" };
 };
 
-// Delays line up with the route reaching each stop (2.4s linear draw from 0.35s).
+// `at` is when the travelling call reaches each stop. It must match the
+// route-drive / call-head keyframes in globals.css (3.8s from a 0.4s delay,
+// easing between stops and dwelling 0.3s on each call).
 const stops: Stop[] = [
-  { name: "Gupta General Store", ref: "A3", note: "Hindi · usual order, confirmed", state: "done", x: 150, y: 360, at: 0.73, label: { x: 174, y: 356, anchor: "start" } },
-  { name: "Lakshmi Stores", ref: "B2", note: "Tamil · tea swapped to 1kg", state: "done", x: 290, y: 200, at: 1.45, label: { x: 290, y: 152, anchor: "middle" } },
-  { name: "Noor Supermarket", ref: "D2", note: "Arabic · fewer biscuits", state: "done", x: 470, y: 200, at: 1.98, label: { x: 470, y: 152, anchor: "middle" } },
-  { name: "City Mart", ref: "D3", note: "English · sent to a rep", state: "rep", x: 590, y: 330, at: 2.51, label: { x: 614, y: 326, anchor: "start" } },
-  { name: "Balaji Hardware", ref: "D3", note: "Hindi · calling now", state: "live", x: 590, y: 410, at: 2.75, label: { x: 614, y: 406, anchor: "start" } },
+  { name: "Gupta General Store", ref: "A3", note: "Hindi · usual order, confirmed", state: "done", x: 150, y: 360, at: 0.85, label: { x: 174, y: 356, anchor: "start" } },
+  { name: "Lakshmi Stores", ref: "B2", note: "Tamil · tea swapped to 1kg", state: "done", x: 290, y: 200, at: 1.85, label: { x: 290, y: 152, anchor: "middle" } },
+  { name: "Noor Supermarket", ref: "D2", note: "Arabic · fewer biscuits", state: "done", x: 470, y: 200, at: 2.7, label: { x: 470, y: 152, anchor: "middle" } },
+  { name: "City Mart", ref: "D3", note: "English · sent to a rep", state: "rep", x: 590, y: 330, at: 3.55, label: { x: 614, y: 326, anchor: "start" } },
+  { name: "Balaji Hardware", ref: "D3", note: "Hindi · calling now", state: "live", x: 590, y: 410, at: 4.2, label: { x: 614, y: 406, anchor: "start" } },
   { name: "Shree Medicals", ref: "C4", note: "due Thursday", state: "next", x: 440, y: 490, label: { x: 440, y: 526, anchor: "middle" } },
   { name: "Rehman Auto Parts", ref: "B4", note: "due Thursday", state: "next", x: 296, y: 490, label: { x: 296, y: 526, anchor: "middle" } },
 ];
@@ -158,21 +160,21 @@ const LOOP = "M150 490 V300 L250 200 H470 L590 320 V410 L510 490 Z";
 const DRIVEN = "M150 490 V300 L250 200 H470 L590 320 V410";
 
 function StopMarker({ stop }: { stop: Stop }) {
-  const at = { "--at": `${stop.at ?? 0}s` } as React.CSSProperties;
+  const t = stop.at ?? 0;
+  const at = (offset = 0) => ({ "--at": `${(t + offset).toFixed(2)}s` }) as React.CSSProperties;
   const ring = stop.state === "rep" ? "var(--signal)" : "var(--ink)";
+  const lit = stop.state === "rep" ? "var(--signal)" : "var(--route)";
   return (
     <g>
       {stop.state === "live" ? (
-        <circle
-          className="ring-open"
-          style={at}
-          cx={stop.x}
-          cy={stop.y}
-          r="18"
-          fill="none"
-          stroke="var(--route)"
-          strokeWidth="2"
-        />
+        <>
+          <circle className="live-ripple" style={at(0.5)} cx={stop.x} cy={stop.y} r="10" fill="none" stroke="var(--route)" strokeWidth="2" />
+          <circle className="live-ripple" style={at(1.9)} cx={stop.x} cy={stop.y} r="10" fill="none" stroke="var(--route)" strokeWidth="2" />
+          <circle className="ring-open" style={at()} cx={stop.x} cy={stop.y} r="17" fill="none" stroke="var(--route)" strokeWidth="2" />
+        </>
+      ) : null}
+      {stop.state !== "next" ? (
+        <circle className="arrive-ripple" style={at()} cx={stop.x} cy={stop.y} r="10" fill="none" stroke={lit} strokeWidth="2.5" />
       ) : null}
       <circle
         cx={stop.x}
@@ -184,24 +186,17 @@ function StopMarker({ stop }: { stop: Stop }) {
         strokeWidth="3"
       />
       {stop.state !== "next" ? (
-        <circle
-          className="stop-light"
-          style={at}
-          cx={stop.x}
-          cy={stop.y}
-          r="4.6"
-          fill={stop.state === "rep" ? "var(--signal)" : "var(--route)"}
-        />
+        <circle className="stop-light" style={at(0.12)} cx={stop.x} cy={stop.y} r="4.6" fill={lit} />
       ) : null}
     </g>
   );
 }
 
 function StopLabel({ stop }: { stop: Stop }) {
-  const at = { "--at": `${stop.at ?? 0}s` } as React.CSSProperties;
   const quiet = stop.state === "next";
+  const at = { "--at": `${((stop.at ?? 0) + 0.15).toFixed(2)}s` } as React.CSSProperties;
   return (
-    <g className={quiet ? undefined : "stop-label"} style={quiet ? undefined : at}>
+    <g>
       <text
         x={stop.label.x}
         y={stop.label.y}
@@ -221,7 +216,8 @@ function StopLabel({ stop }: { stop: Stop }) {
         x={stop.label.x}
         y={stop.label.y + 18}
         textAnchor={stop.label.anchor}
-        className="font-text"
+        className={cn("font-text", !quiet && "stop-note")}
+        style={quiet ? undefined : at}
         fontSize="13"
         fill={stop.state === "rep" ? "var(--signal)" : "var(--ink-soft)"}
         fontWeight={stop.state === "rep" ? 600 : 400}
@@ -415,13 +411,18 @@ function BeatMap() {
         <path
           d={DRIVEN}
           pathLength={1}
-          className="route-draw"
+          className="route-drive"
           fill="none"
           stroke="var(--route)"
           strokeWidth="11"
           strokeLinejoin="round"
           strokeLinecap="round"
         />
+        {/* the call itself, travelling the beat */}
+        <g className="call-head" style={{ offsetPath: `path("${DRIVEN}")` }}>
+          <circle r="17" fill="var(--route)" fillOpacity="0.16" />
+          <circle r="7.5" fill="var(--route)" stroke="var(--sheet)" strokeWidth="3" />
+        </g>
 
         {/* depot */}
         <rect x="136" y="476" width="28" height="28" rx="3" fill="var(--ink)" />
