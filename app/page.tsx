@@ -6,6 +6,7 @@ import { LiveCall } from "@/components/live-call";
 import { StopGlyph } from "@/components/stop-glyph";
 
 const CONTACT = "mailto:hello@stockloop.ai";
+const GITHUB = "https://github.com/0xuntamed";
 
 const navLinks = [
   { href: "#gap", label: "The gap" },
@@ -593,7 +594,7 @@ export default function Home() {
           <nav aria-label="Footer" className="flex flex-wrap gap-6 text-sm text-sheet/75">
             <a href="#how" className="hover:text-route-night">How it works</a>
             <a href="/console" className="hover:text-route-night">Demo console</a>
-            <a href={CONTACT} className="hover:text-route-night">Contact</a>
+            <a href={GITHUB} className="hover:text-route-night">Contact</a>
           </nav>
         </div>
       </footer>
