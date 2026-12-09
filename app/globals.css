@@ -123,138 +123,114 @@ a {
 }
 
 /* ---------------------------------------------------------------------------
-   The one authored motion moment: a call travels the beat.
-   The planned loop is always visible underneath (route-tint). The call (a
-   cobalt head) leaves the depot, eases between stores and dwells on each one
-   while it is "on the phone": a connect ripple, the stop lights, the outcome
-   settles in. It ends on the store being called now, which keeps a slow live
-   pulse. Stop timings in page.tsx (`at`) follow these keyframes:
-   3.8s from a 0.4s delay; arrivals at 0.45 / 1.45 / 2.30 / 3.15 / 3.80s.
+   The one authored motion moment: a reorder call, played live (LiveCall).
+   Lines of the call arrive, the voice wave moves while someone speaks, and
+   order lines land with their stock check. Everything else is static.
    --------------------------------------------------------------------------- */
 
-@keyframes route-drive {
-  0%      { stroke-dashoffset: 1;     animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
-  11.84%  { stroke-dashoffset: 0.84;  animation-timing-function: linear; }
-  19.74%  { stroke-dashoffset: 0.84;  animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
-  38.16%  { stroke-dashoffset: 0.542; animation-timing-function: linear; }
-  46.05%  { stroke-dashoffset: 0.542; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
-  60.53%  { stroke-dashoffset: 0.32;  animation-timing-function: linear; }
-  68.42%  { stroke-dashoffset: 0.32;  animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
-  82.89%  { stroke-dashoffset: 0.099; animation-timing-function: linear; }
-  90.79%  { stroke-dashoffset: 0.099; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
-  100%    { stroke-dashoffset: 0; }
-}
-
-@keyframes call-head {
-  0%      { offset-distance: 0%;    opacity: 0; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
-  3%      { opacity: 1; }
-  11.84%  { offset-distance: 16%;   animation-timing-function: linear; }
-  19.74%  { offset-distance: 16%;   animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
-  38.16%  { offset-distance: 45.8%; animation-timing-function: linear; }
-  46.05%  { offset-distance: 45.8%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
-  60.53%  { offset-distance: 68%;   animation-timing-function: linear; }
-  68.42%  { offset-distance: 68%;   animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
-  82.89%  { offset-distance: 90.1%; animation-timing-function: linear; }
-  90.79%  { offset-distance: 90.1%; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
-  97%     { opacity: 1; }
-  100%    { offset-distance: 100%;  opacity: 0; }
-}
-
-@keyframes arrive-ripple {
-  0%   { opacity: 0.8; transform: scale(1); }
-  100% { opacity: 0;   transform: scale(2.7); }
-}
-
-@keyframes stop-light {
-  0%   { opacity: 0; transform: scale(0.25); }
-  100% { opacity: 1; transform: scale(1); }
-}
-
-@keyframes stop-note {
-  from { opacity: 0.3; transform: translateY(4px); }
-  to   { opacity: 1;   transform: translateY(0); }
-}
-
-@keyframes ring-open {
-  from { opacity: 0; transform: scale(0.6); }
-  to   { opacity: 1; transform: scale(1); }
-}
-
-@keyframes live-ripple {
-  0%   { opacity: 0.55; transform: scale(1); }
-  70%  { opacity: 0; }
-  100% { opacity: 0;    transform: scale(2.8); }
-}
-
-.route-drive {
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 1;
-  animation: route-drive 3.8s 0.4s forwards;
-}
-
-.call-head {
-  offset-rotate: 0deg;
-  offset-distance: 0%;
-  opacity: 0;
-  animation: call-head 3.8s 0.4s forwards;
-}
-
-.arrive-ripple,
-.stop-light,
-.ring-open,
-.live-ripple,
-.stop-note {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.arrive-ripple {
-  opacity: 0;
-  animation: arrive-ripple 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--at, 0s) forwards;
-}
-
-.stop-light {
-  opacity: 0;
-  animation: stop-light 0.5s cubic-bezier(0.16, 1, 0.3, 1) var(--at, 0s) forwards;
-}
-
-.stop-note {
-  opacity: 0.3;
-  animation: stop-note 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--at, 0s) forwards;
-}
-
-.ring-open {
-  opacity: 0;
-  animation: ring-open 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--at, 0s) forwards;
-}
-
-.live-ripple {
-  opacity: 0;
-  animation: live-ripple 2.8s cubic-bezier(0.2, 0.6, 0.35, 1) var(--at, 0s) infinite;
-}
-
-/* Below lg the map is under the fold: hold the call until the map is seen. */
-@media (max-width: 1023px) {
-  .beat-drive:not([data-run]) :is(.route-drive, .call-head, .arrive-ripple, .stop-light, .stop-note, .ring-open, .live-ripple) {
-    animation-play-state: paused;
+@keyframes line-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    background-color: rgba(35, 65, 201, 0.1);
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    background-color: transparent;
+  }
+}
+
+@keyframes voice {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes dot-blink {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.line-in {
+  animation: line-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.row-in {
+  animation: row-in 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Older lines scroll up under a soft edge, so the window reads as a live feed. */
+.transcript-window {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, var(--ink) 2.4rem);
+  mask-image: linear-gradient(to bottom, transparent 0, var(--ink) 2.4rem);
+}
+
+.voice-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+}
+
+.voice-wave > span {
+  display: block;
+  width: 3px;
+  height: 100%;
+  border-radius: 3px;
+  background: currentColor;
+  transform: scaleY(0.28);
+  opacity: 0.35;
+  transition: opacity 0.3s ease;
+}
+
+.voice-wave[data-on] > span {
+  opacity: 1;
+  animation: voice 0.85s ease-in-out infinite;
+}
+
+.voice-wave[data-on] > span:nth-child(2n) {
+  animation-duration: 0.65s;
+}
+
+.checking-dots > span {
+  animation: dot-blink 1s ease-in-out infinite;
+}
+
+.checking-dots > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.checking-dots > span:nth-child(3) {
+  animation-delay: 0.3s;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .route-drive,
-  .stop-light,
-  .stop-note,
-  .ring-open {
+  .line-in,
+  .row-in,
+  .voice-wave[data-on] > span,
+  .checking-dots > span {
     animation: none;
-    stroke-dashoffset: 0;
-    transform: none;
-    opacity: 1;
-  }
-
-  .call-head,
-  .arrive-ripple,
-  .live-ripple {
-    animation: none;
-    display: none;
   }
 }
