@@ -30,11 +30,11 @@ export const metadata: Metadata = {
 };
 
 const DIRECTION_CONTRACT = `<!--
-THESIS: Don't digitize the store, digitize the call. The reorder line, drawn as the distributor's own beat map.
-OWN-WORLD: a salesman's beat plan. Transit-style loop route through stores on cool map paper, contour lines, neatline and grid references.
-STORY: the beat leaks today; one call, four stations; hear one stop; what changes for distributors, stores and brands; every trade that ships by the carton; humans own judgment; put your beat on the loop.
-FIRST VIEWPORT: headline beside a sample beat map; a call travels the loop from the depot, dwells on each store, and leaves its outcome.
-FORM: strict ink set (paper, ink, route cobalt, signal red for exceptions only); Barlow Condensed signage over Barlow text; octilinear route lines, stop markers, legend rows; one motion moment, a call travelling the beat. Seed 44fc9b35, assigned direction 6. Raises: provenance tickets, one state carrier, change marks, meaningful grid, draw-on route.
+THESIS: Don't digitize the store, digitize the call. Show the call doing the work: a store reorders by phone, the order lands checked against live stock.
+OWN-WORLD: the distributor's order desk. Dockets and order slips, route lines and stop markers, a live call in the store's language.
+STORY: hear one call build an order; where reorders leak; one call, four stations; what changes for distributors, stores and brands; every trade that ships by the carton; humans own judgment; put your first store on the loop.
+FIRST VIEWPORT: headline beside a live reorder call: transcript on top, the order building underneath, each line checked against stock, a swap for the stockout, stock counts dropping as it is placed.
+FORM: strict ink set (paper, ink, route cobalt, signal red for exceptions only); Barlow Condensed signage over Barlow text; docket sheets, route lines, StopGlyph markers, legend rows; one motion moment, the live call. Seed 44fc9b35.
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
 -->`;
 
